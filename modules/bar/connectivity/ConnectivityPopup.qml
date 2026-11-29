@@ -1,0 +1,61 @@
+import QtQuick
+import QtQuick.Controls.Basic
+import Quickshell
+import "../../../config"
+
+PopupWindow {
+    id: root
+
+    property Component page
+
+    function toggle(button: Item, menu: Component): void {
+        const wasOpen = visible && page === menu;
+        visible = false;
+        if (!wasOpen) {
+            anchor.item = button;
+            page = menu;
+            visible = true;
+        }
+    }
+
+    grabFocus: true
+    anchor.edges: Edges.Bottom
+    anchor.gravity: Edges.Bottom
+    color: Theme.colors.transparent
+    implicitWidth: Math.min(320, screen?.width ?? 320)
+    implicitHeight: Math.min(loader.implicitHeight + Theme.menu.padding * 2, Math.floor((screen?.height ?? 720) * 0.7))
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: root.visible
+        onActivated: root.visible = false
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.colors.barBackground
+        border.color: Theme.colors.menuBorder
+        radius: Theme.menu.radius
+
+        Flickable {
+            id: scroll
+
+            anchors.fill: parent
+            anchors.margins: Theme.menu.padding
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            contentWidth: width
+            contentHeight: loader.height
+            ScrollBar.vertical: ScrollBar {}
+
+            Loader {
+                id: loader
+
+                width: scroll.width
+                active: root.visible
+                sourceComponent: root.page
+                onLoaded: scroll.contentY = 0
+            }
+        }
+    }
+}

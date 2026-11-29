@@ -4,6 +4,7 @@
 import Quickshell
 import "config"
 import "modules/bar"
+import "modules/connectivity"
 import "modules/menu"
 import "modules/notifications"
 import "modules/wallpaper"
@@ -11,7 +12,12 @@ import "modules/wallpaper"
 ShellRoot {
     Settings {}
     Wallpaper {}
-    Bar {}
+    Connectivity {
+        id: connectivityState
+    }
+    Bar {
+        connectivity: connectivityState
+    }
     Menu {}
     Notifications {}
 }

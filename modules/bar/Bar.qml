@@ -5,72 +5,80 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import "../../config"
+import "../connectivity"
 
-Variants {
-    model: {
-        const screen = Quickshell.screens.find(s => s.name === Config.preferredOutput) ?? Quickshell.screens[0];
-        return screen ? [screen] : [];
-    }
+Scope {
+    id: root
 
-    PanelWindow {
-        id: bar
-        required property ShellScreen modelData
-        property bool expanded: false
-        property real expansion: expanded ? 1 : 0
+    required property Connectivity connectivity
 
-        Behavior on expansion {
-            NumberAnimation {
-                duration: Theme.animations.barDuration
-                easing.type: Easing.InOutCubic
-            }
+    Variants {
+        model: {
+            const screen = Quickshell.screens.find(s => s.name === Config.preferredOutput) ?? Quickshell.screens[0];
+            return screen ? [screen] : [];
         }
 
-        screen: modelData
-        implicitHeight: Theme.bar.height
-        color: Theme.colors.transparent
-        WlrLayershell.namespace: 'luja-bar'
+        PanelWindow {
+            id: bar
+            required property ShellScreen modelData
+            property bool expanded: false
+            property real expansion: expanded ? 1 : 0
 
-        anchors {
-            top: true
-            left: true
-            right: true
-        }
-
-        IpcHandler {
-            target: "bar"
-
-            function toggle(): void {
-                bar.expanded = !bar.expanded;
+            Behavior on expansion {
+                NumberAnimation {
+                    duration: Theme.animations.barDuration
+                    easing.type: Easing.InOutCubic
+                }
             }
 
-            function toggleStyle(): void {
-                Config.barStyle = Config.barStyle === "pill" ? "notch" : "pill";
+            screen: modelData
+            implicitHeight: Theme.bar.height
+            color: Theme.colors.transparent
+            WlrLayershell.namespace: 'luja-bar'
+
+            anchors {
+                top: true
+                left: true
+                right: true
             }
-        }
 
-        BarSurface {
-            id: surface
+            IpcHandler {
+                target: "bar"
 
-            x: (parent.width - content.coreBounds.width) / 2 - content.coreBounds.x
-            anchors.verticalCenter: parent.verticalCenter
-            width: content.width
-            height: bar.height
-            style: Config.barStyle
-            collapsedHeight: content.height
-            radius: Theme.bar.widgetRadius
-            shoulderRadius: Theme.bar.shoulderRadius
-            color: Theme.colors.barBackground
-            expansion: bar.expansion
-            collapsedPillBounds: content.collapsedPillBounds
-            expansionOrigin: content.coreBounds.x + content.coreBounds.width / 2
-            collapsedNotchBounds: content.collapsedNotchBounds
+                function toggle(): void {
+                    bar.expanded = !bar.expanded;
+                }
 
-            BarContent {
-                id: content
+                function toggleStyle(): void {
+                    Config.barStyle = Config.barStyle === "pill" ? "notch" : "pill";
+                }
+            }
 
-                y: surface.contentOffset
-                screen: bar.screen
+            BarSurface {
+                id: surface
+
+                x: (parent.width - content.coreBounds.width) / 2 - content.coreBounds.x
+                anchors.verticalCenter: parent.verticalCenter
+                width: content.width
+                height: bar.height
+                style: Config.barStyle
+                collapsedHeight: content.height
+                radius: Theme.bar.widgetRadius
+                shoulderRadius: Theme.bar.shoulderRadius
+                color: Theme.colors.barBackground
                 expansion: bar.expansion
+                collapsedPillBounds: content.collapsedPillBounds
+                expansionOrigin: content.coreBounds.x + content.coreBounds.width / 2
+                collapsedNotchBounds: content.collapsedNotchBounds
+
+                BarContent {
+                    id: content
+
+                    y: surface.contentOffset
+                    screen: bar.screen
+                    expansion: bar.expansion
+                    connectivity: root.connectivity
+                }
             }
         }
     }

@@ -14,13 +14,16 @@ Install the required packages. Not all are necessary, such as [wiremix](https://
 sudo pacman -Syu --needed \
     hyprland \
     quickshell \
-    cliphist \
-    libqalculate \
-    diffutils \
-    ghostty \
-    wiremix \
+    networkmanager \
+    bluez \
     pipewire-audio \
     wireplumber \
+    wiremix \
+    cliphist \
+    diffutils \
+    libqalculate \
+    libnotify \
+    ghostty \
     ttf-jetbrains-mono-nerd \
     git
 ```
@@ -98,3 +101,7 @@ quickshell ipc --config luja-shell call calculator toggle           # Calculator
 quickshell ipc --config luja-shell call bar toggle                  # Expand/collapse top bar
 quickshell ipc --config luja-shell call bar toggleStyle             # Switch notch/pill style
 ```
+
+## Troubleshooting
+
+If Bluetooth pairing fails, try [registering a default BlueZ pairing agent](https://github.com/bluez/bluez/blob/master/doc/bluetoothctl.rst#agent).
