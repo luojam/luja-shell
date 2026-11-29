@@ -9,17 +9,13 @@ Item {
 
     default property alias contentData: content.data
     required property list<rect> collapsedPillBounds
-    required property rect collapsedNotchBounds
-    required property string style
-    property real collapsedHeight: height
-    property real expansionOrigin: width / 2
-    property real expansion: 0
+    required property rect expandedPillBounds
+    required property rect notchBounds
+    required property bool notched
     property real radius: 0
     property real shoulderRadius: 0
     property color color: "black"
 
-    readonly property bool notched: style === "notch"
-    readonly property real contentOffset: notched ? (height - collapsedHeight) / 2 : height - collapsedHeight
     readonly property real maskPadding: notched ? shoulderRadius : 0
 
     data: [
@@ -34,23 +30,22 @@ Item {
                         required property rect modelData
 
                         x: modelData.x
-                        y: modelData.y + root.contentOffset
+                        y: modelData.y
                         width: modelData.width
                         height: modelData.height
                         radius: root.radius
                         color: Qt.alpha(root.color, 1)
-                        visible: root.expansion < 1
                     }
                 }
 
                 Rectangle {
-                    anchors.bottom: parent.bottom
-                    x: root.expansionOrigin * (1 - root.expansion)
-                    width: root.width * root.expansion
-                    height: root.collapsedHeight
+                    x: root.expandedPillBounds.x
+                    y: root.expandedPillBounds.y
+                    width: root.expandedPillBounds.width
+                    height: root.expandedPillBounds.height
                     radius: root.radius
                     color: Qt.alpha(root.color, 1)
-                    visible: root.expansion > 0
+                    visible: width > 0
                 }
             }
         },
@@ -65,9 +60,10 @@ Item {
                     readonly property real topInset: -root.shoulderRadius
                     readonly property real topDepth: root.shoulderRadius
 
-                    x: root.collapsedNotchBounds.x * (1 - root.expansion)
-                    width: root.collapsedNotchBounds.width + (root.width - root.collapsedNotchBounds.width) * root.expansion
-                    height: root.height
+                    x: root.notchBounds.x
+                    y: root.notchBounds.y
+                    width: root.notchBounds.width
+                    height: root.notchBounds.height
                     preferredRendererType: Shape.CurveRenderer
 
                     ShapePath {

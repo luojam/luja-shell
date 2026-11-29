@@ -22,14 +22,6 @@ Scope {
             id: bar
             required property ShellScreen modelData
             property bool expanded: false
-            property real expansion: expanded ? 1 : 0
-
-            Behavior on expansion {
-                NumberAnimation {
-                    duration: Theme.animations.barDuration
-                    easing.type: Easing.InOutCubic
-                }
-            }
 
             screen: modelData
             implicitHeight: Theme.bar.height
@@ -54,31 +46,12 @@ Scope {
                 }
             }
 
-            BarSurface {
-                id: surface
-
-                x: (parent.width - content.coreBounds.width) / 2 - content.coreBounds.x
-                anchors.verticalCenter: parent.verticalCenter
-                width: content.width
-                height: bar.height
+            BarLayout {
+                anchors.fill: parent
+                screen: bar.screen
+                connectivity: root.connectivity
                 style: Config.barStyle
-                collapsedHeight: content.height
-                radius: Theme.bar.widgetRadius
-                shoulderRadius: Theme.bar.shoulderRadius
-                color: Theme.colors.barBackground
-                expansion: bar.expansion
-                collapsedPillBounds: content.collapsedPillBounds
-                expansionOrigin: content.coreBounds.x + content.coreBounds.width / 2
-                collapsedNotchBounds: content.collapsedNotchBounds
-
-                BarContent {
-                    id: content
-
-                    y: surface.contentOffset
-                    screen: bar.screen
-                    expansion: bar.expansion
-                    connectivity: root.connectivity
-                }
+                expanded: bar.expanded
             }
         }
     }
