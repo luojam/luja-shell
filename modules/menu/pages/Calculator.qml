@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import "../../../config"
+import "calculator"
 
 FocusScope {
     id: root

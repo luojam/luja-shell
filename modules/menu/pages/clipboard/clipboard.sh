@@ -20,33 +20,56 @@ if [[ "$action" != list && "$action" != current && "$action" != clear ]]; then
     fi
 fi
 
+store_preview() {
+    local cliphist_max_bytes=5000000
+    head -c "$((cliphist_max_bytes + 1))" |
+        cliphist -config-path /dev/null -db-path "$preview_db" -min-store-length 0 -max-items 1 store
+}
+
+clipboard_hash() {
+    kill -0 "$$" 2>/dev/null || return 1
+    : > "$preview_db"
+    timeout -k 1 2 wl-paste --no-newline --type "$1" </dev/null 2>/dev/null |
+        tee -p >(store_preview) |
+        sha256sum
+}
+
+current_candidates() {
+    local temp_path preview_db=/proc/self/fd/3 hash
+    temp_path=$(mktemp /dev/shm/luja-clipboard.XXXXXXXXXX)
+    exec 3<> "$temp_path"
+    unlink -- "$temp_path"
+
+    if ! hash=$(clipboard_hash text/plain) && ! hash=$(clipboard_hash image); then
+        return
+    fi
+
+    LC_ALL=C CLIPBOARD_HASH="${hash%% *}" awk -F '\t' -v replacement='�' '
+        BEGIN { hash = ENVIRON["CLIPBOARD_HASH"] }
+        FILENAME != "-" { preview = $2; next }
+        $1 == "pin:" hash { print $1, hash; next }
+        $1 ~ /^[0-9]+$/ && ($2 == preview || index($2, replacement)) { print $1, hash }
+    ' <(cliphist -db-path "$preview_db" list) -
+}
+
 case "$action" in
     current)
-        types=$(timeout 2 wl-paste --list-types 2>/dev/null) || exit 0
+        types=$(timeout -k 1 2 wl-paste --list-types </dev/null 2>/dev/null) || exit 0
         case $'\n'"$types"$'\n' in
             *$'\nx-kde-passwordManagerHint\n'*) exit 0 ;;
         esac
 
-        if ! hash=$(timeout 2 wl-paste --no-newline --type text/plain 2>/dev/null | sha256sum) &&
-            ! hash=$(timeout 2 wl-paste --no-newline --type image 2>/dev/null | sha256sum); then
-            exit 0
-        fi
-
-        hash=${hash%% *}
-        if [[ -f "$pins_dir/$hash/data" && -f "$pins_dir/$hash/preview" ]]; then
-            printf 'pin:%s\n' "$hash"
-            exit 0
-        fi
-
-        ids=$(cliphist list | cut -f1)
-        while IFS= read -r id; do
-            [[ -n "$id" ]] || continue
-            if entry_hash=$(printf '%s' "$id" | cliphist decode | sha256sum) &&
-                [[ "${entry_hash%% *}" == "$hash" ]]; then
-                printf '%s\n' "$id"
-                break
+        while read -r id hash; do
+            if [[ "$id" == "pin:$hash" ]]; then
+                [[ -f "$pins_dir/$hash/data" && -f "$pins_dir/$hash/preview" ]] || continue
+            else
+                entry_hash=$(printf '%s' "$id" | cliphist decode | sha256sum) || continue
+                [[ "${entry_hash%% *}" == "$hash" ]] || continue
             fi
-        done <<< "$ids"
+
+            printf '%s\n' "$id"
+            break
+        done < <(current_candidates)
         ;;
     list)
         for pin in "$pins_dir"/*; do

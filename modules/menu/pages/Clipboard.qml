@@ -1,165 +1,57 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
-import Quickshell.Io
 import "../../../config"
 import ".."
+import "clipboard"
 
 FocusScope {
     id: root
 
-    property var entries: []
-    property string errorMessage: ""
-    property string currentEntryId: ""
-    property int currentRevision: 0
-    readonly property var filteredEntries: filterEntries(entries, page.query)
-    readonly property string helperPath: Quickshell.shellPath("modules/menu/pages/clipboard.sh")
+    property var filteredEntries: []
+    property var savedSelection: null
+    readonly property var selectedEntry: filteredEntries[page.listView.currentIndex]
 
-    signal closeRequested()
+    signal closeRequested
 
-    // Prevent a pending copy from closing a later page activation.
-    property int openRevision: 0
-
-    onVisibleChanged: {
-        if (!visible) {
-            openRevision++;
-            invalidateCurrent();
-        }
-    }
-
-    function invalidateCurrent(): void {
-        currentEntryId = "";
-        currentRevision++;
-    }
-
-    function refreshCurrent(): void {
-        if (!visible || process.running || currentProcess.running || entries.length === 0)
-            return;
-
-        currentProcess.revision = currentRevision;
-        currentProcess.exec(["bash", helperPath, "current"]);
-    }
-
-    function filterEntries(history: var, query: string): var {
-        const term = query.trim().toLowerCase();
+    function filterEntries(): var {
+        const term = page.query.trim().toLowerCase();
         if (!term)
-            return history;
+            return history.entries;
 
-        return history.filter(entry => entry.preview.toLowerCase().includes(term));
+        return history.entries.filter(entry => entry.preview.toLowerCase().includes(term));
     }
 
     function reset(): void {
-        openRevision++;
-        entries = [];
+        savedSelection = null;
         page.reset();
     }
 
     function activate(): void {
-        refresh();
         page.activate();
     }
 
-    function refresh(): void {
-        if (process.running)
+    function updateEntries(): void {
+        const selection = selectedEntry ? {
+            id: selectedEntry.id,
+            index: page.listView.currentIndex
+        } : savedSelection;
+        savedSelection = history.active ? null : selection;
+        filteredEntries = filterEntries();
+        if (!selection || filteredEntries.length === 0)
             return;
 
-        errorMessage = "";
-        invalidateCurrent();
-        process.action = "list";
-        process.exec(["bash", helperPath, "list"]);
-    }
-
-    function parseEntries(text: string): var {
-        return text.split("\n").filter(line => line.indexOf("\t") > 0).map(line => {
-            const separator = line.indexOf("\t");
-            const preview = line.slice(separator + 1);
-            const image = /^\[\[ binary data (.+) (png|jpeg|gif|bmp|tiff|webp) (\d+)x(\d+) \]\]$/.exec(preview);
-            return {
-                id: line.slice(0, separator),
-                preview: preview,
-                image: image ? { size: image[1], format: image[2], width: image[3], height: image[4] } : null,
-                pinned: line.startsWith("pin:")
-            };
-        });
-    }
-
-    function updateEntries(text: string): void {
-        const previousIndex = page.listView.currentIndex;
-        const selectedId = filteredEntries[previousIndex]?.id ?? "";
-        entries = parseEntries(text);
-        if (filteredEntries.length === 0) {
-            page.listView.currentIndex = -1;
-            return;
-        }
-
-        const index = filteredEntries.findIndex(entry => entry.id === selectedId);
-        page.listView.currentIndex = index >= 0 ? index : Math.max(0, Math.min(previousIndex, filteredEntries.length - 1));
+        const index = filteredEntries.findIndex(entry => entry.id === selection.id);
+        page.listView.currentIndex = index >= 0 ? index : Math.min(selection.index, filteredEntries.length - 1);
         page.listView.positionViewAtIndex(page.listView.currentIndex, ListView.Contain);
     }
 
-    function perform(action: string): void {
-        const entry = filteredEntries[page.listView.currentIndex];
-        if (errorMessage !== "" || process.running)
-            return;
-        if (action !== "clear" && (!entry || (action === "delete" && entry.pinned)))
-            return;
+    ClipboardHistory {
+        id: history
 
-        errorMessage = "";
-        invalidateCurrent();
-        process.action = action;
-        process.openRevision = openRevision;
-        process.exec(["bash", helperPath, action, entry?.id ?? ""]);
-    }
-
-    Process {
-        id: process
-
-        property string action: ""
-        property int openRevision: -1
-
-        stdout: StdioCollector {
-            id: output
-        }
-        stderr: StdioCollector {}
-
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0 || exitStatus !== 0) {
-                root.errorMessage = action === "list" ? "Could not load clipboard history" : "Clipboard action failed";
-                Qt.callLater(root.refreshCurrent);
-                return;
-            }
-
-            if (action === "list") {
-                root.updateEntries(output.text);
-                Qt.callLater(root.refreshCurrent);
-            } else if (action === "copy" && root.visible && openRevision === root.openRevision) {
-                root.closeRequested();
-            } else if (root.visible) {
-                Qt.callLater(root.refresh);
-            }
-        }
-    }
-
-    Process {
-        id: currentProcess
-
-        property int revision: -1
-
-        stdout: StdioCollector {
-            id: currentOutput
-        }
-        stderr: StdioCollector {}
-
-        onExited: (exitCode, exitStatus) => {
-            if (revision !== root.currentRevision) {
-                Qt.callLater(root.refreshCurrent);
-                return;
-            }
-
-            if (root.visible && exitCode === 0 && exitStatus === 0)
-                root.currentEntryId = currentOutput.text.trim();
-        }
+        active: root.visible
+        onEntriesChanged: root.updateEntries()
+        onCopied: root.closeRequested()
     }
 
     MenuPage {
@@ -171,24 +63,28 @@ FocusScope {
         placeholder: "Search clipboard history…"
         model: root.filteredEntries
         entryHeight: index => root.filteredEntries[index]?.image ? Theme.menu.clipboardImageRowHeight : Theme.menu.rowHeight
-        errorMessage: root.errorMessage
+        errorMessage: history.errorMessage
         emptyMessage: {
-            if (process.running)
+            if (history.loading)
                 return "Loading clipboard history…";
             if (query.trim())
                 return "No matching clipboard entries";
             return "Clipboard history is empty";
         }
-        onAccepted: root.perform("copy")
+        onQueryChanged: {
+            root.savedSelection = null;
+            root.filteredEntries = root.filterEntries();
+        }
+        onAccepted: history.copy(root.selectedEntry)
         onSearchKeyPressed: event => {
             if (event.key === Qt.Key_Delete && (event.modifiers & Qt.AltModifier) && (event.modifiers & Qt.ShiftModifier)) {
-                root.perform("clear");
+                history.clear();
                 event.accepted = true;
             } else if (event.key === Qt.Key_Delete && (query.length === 0 || (event.modifiers & Qt.AltModifier))) {
-                root.perform("delete");
+                history.remove(root.selectedEntry);
                 event.accepted = true;
             } else if (event.key === Qt.Key_P && (event.modifiers & Qt.AltModifier)) {
-                root.perform("pin");
+                history.togglePin(root.selectedEntry);
                 event.accepted = true;
             }
         }
@@ -216,7 +112,7 @@ FocusScope {
                     objectName: "clipboardCurrentIndicator"
 
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: row.modelData.id === root.currentEntryId
+                    visible: row.modelData.id === history.currentEntryId
                     text: "\uf0ea"
                     color: Theme.colors.workspaceSelected
                     font.family: Theme.typography.iconFontFamily
@@ -252,13 +148,12 @@ FocusScope {
                     active: root.visible && row.modelData.image !== null
                     sourceComponent: ClipboardImage {
                         entryId: row.modelData.id
-                        helperPath: root.helperPath
                     }
                 }
 
                 Text {
                     anchors.left: parent.left
-                    anchors.leftMargin: row.modelData.image ? (imagePreview.item?.previewWidth ?? imagePreview.width) + Theme.menu.rowPadding : 0
+                    anchors.leftMargin: row.modelData.image ? ((imagePreview.item as ClipboardImage)?.previewWidth ?? imagePreview.width) + Theme.menu.rowPadding : 0
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
@@ -280,7 +175,7 @@ FocusScope {
                 anchors.fill: parent
                 onClicked: {
                     page.listView.currentIndex = row.index;
-                    root.perform("copy");
+                    history.copy(row.modelData);
                 }
             }
         }

@@ -1,21 +1,24 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell.Io
-import "../../../config"
+import "../../../../config"
 
 Item {
     id: root
 
     required property string entryId
-    required property string helperPath
-    property bool failed: false
     readonly property real previewWidth: image.status === Image.Ready ? image.paintedWidth : width
+
+    ClipboardHistory.Preview {
+        id: preview
+        entryId: root.entryId
+    }
 
     Image {
         id: image
 
         anchors.fill: parent
+        source: preview.source
         asynchronous: true
         cache: false
         autoTransform: true
@@ -28,26 +31,10 @@ Item {
     Text {
         anchors.centerIn: parent
         visible: image.status !== Image.Ready
-        text: root.failed || image.status === Image.Error ? "Preview unavailable" : "Loading preview…"
+        text: preview.failed || image.status === Image.Error ? "Preview unavailable" : "Loading preview…"
         color: Theme.colors.mutedText
         font.family: Theme.typography.fontFamily
         font.pointSize: Theme.typography.menuFontPointSize
         renderType: Theme.typography.textRenderType
-    }
-
-    Process {
-        command: ["bash", root.helperPath, "image", root.entryId]
-        running: true
-        stdout: StdioCollector {
-            id: output
-            waitForEnd: true
-        }
-        stderr: StdioCollector {}
-
-        onExited: (exitCode, exitStatus) => {
-            root.failed = exitCode !== 0 || exitStatus !== 0 || output.text.length === 0;
-            if (!root.failed)
-                image.source = "data:application/octet-stream;base64," + output.text;
-        }
     }
 }
