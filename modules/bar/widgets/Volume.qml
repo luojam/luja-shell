@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell.Services.Pipewire
 import "../../../helpers"
 import "../../../config"
+import "../style"
 
 Rectangle {
     id: root
@@ -78,7 +79,7 @@ Rectangle {
             visible: width > 0
             clip: true
 
-            Text {
+            BarText {
                 id: volumeText
 
                 x: Theme.bar.spacing
@@ -86,13 +87,6 @@ Rectangle {
                 width: Math.max(volumeMetrics.advanceWidth("99%"), volumeMetrics.advanceWidth("MAX"), volumeMetrics.advanceWidth(text))
                 horizontalAlignment: Text.AlignRight
                 text: !root.audio ? "—" : root.percentage === 100 ? "MAX" : root.percentage + "%"
-                color: Theme.colors.text
-                renderType: Theme.typography.textRenderType
-                font.family: Theme.typography.fontFamily
-                font.styleName: Theme.typography.barFontStyle
-                font.pixelSize: Theme.typography.barFontPixelSize
-                font.hintingPreference: Theme.typography.fontHintingPreference
-                font.features: Theme.typography.fontFeatures
             }
         }
     }

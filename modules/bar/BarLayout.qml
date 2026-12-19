@@ -63,9 +63,10 @@ Item {
                 width: date.implicitWidth
                 height: content.height
 
-                DateDisplay {
+                DateTimeDisplay {
                     id: date
 
+                    format: "ddd dd MMM"
                     color: Theme.colors.transparent
                     visible: content.expandedContentVisible
                     enabled: content.expandedContentInteractive
@@ -77,8 +78,10 @@ Item {
 
                 spacing: Theme.bar.spacing
 
-                Clock {
+                DateTimeDisplay {
                     id: clock
+
+                    format: "HH:mm"
                     color: Theme.colors.transparent
                 }
 

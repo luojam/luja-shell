@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Io
 import "../../../config"
+import "../style"
 
 Rectangle {
     id: root
@@ -59,17 +60,10 @@ Rectangle {
             font.hintingPreference: Theme.typography.fontHintingPreference
         }
 
-        Text {
+        BarText {
             id: memoryText
             anchors.verticalCenter: parent.verticalCenter
             text: root.usage
-            color: Theme.colors.text
-            renderType: Theme.typography.textRenderType
-            font.family: Theme.typography.fontFamily
-            font.styleName: Theme.typography.barFontStyle
-            font.pixelSize: Theme.typography.barFontPixelSize
-            font.hintingPreference: Theme.typography.fontHintingPreference
-            font.features: Theme.typography.fontFeatures
         }
     }
 
