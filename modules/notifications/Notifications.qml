@@ -10,10 +10,10 @@ import "../../config"
 PanelWindow {
     id: root
 
-    readonly property var notifications: server.trackedNotifications.values
+    readonly property var visibleNotifications: server.trackedNotifications.values.slice(0, Math.max(0, Config.maxVisibleNotifications))
 
     screen: Quickshell.screens.find(s => s.name === Config.preferredOutput) ?? Quickshell.screens[0]
-    visible: notifications.length > 0
+    visible: visibleNotifications.length > 0
     implicitWidth: Theme.notifications.width
     implicitHeight: Math.min(stack.implicitHeight, Math.max(1, (screen?.height ?? 0) - Theme.bar.height - Theme.notifications.margin * 2))
     color: Theme.colors.transparent
@@ -59,14 +59,15 @@ PanelWindow {
             spacing: Theme.notifications.margin
 
             Repeater {
-                model: server.trackedNotifications
+                model: ScriptModel {
+                    values: root.visibleNotifications
+                    comparisonMode: ObjectComparison.Identity
+                }
 
                 delegate: NotificationCard {
                     required property Notification modelData
-                    required property int index
 
                     width: stack.width
-                    visible: index < Config.maxVisibleNotifications
                     timeoutEnabled: height > viewport.height
                         ? y < viewport.contentY + viewport.height && y + height > viewport.contentY
                         : y >= viewport.contentY && y + height <= viewport.contentY + viewport.height
