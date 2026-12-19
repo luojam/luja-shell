@@ -12,7 +12,12 @@ Rectangle {
     property bool timeoutEnabled: true
     readonly property var actions: notification?.actions ?? []
     readonly property bool critical: notification?.urgency === NotificationUrgency.Critical
-    readonly property int timeout: critical ? 0 : (notification?.expireTimeout < 0 ? Config.notificationTimeout : notification?.expireTimeout ?? 0)
+    readonly property int timeout: {
+        if (critical)
+            return 0;
+        const expireTimeout = notification?.expireTimeout ?? 0;
+        return expireTimeout < 0 ? Config.notificationTimeout : expireTimeout;
+    }
     readonly property var buttons: actions.filter(action => action.identifier !== "default")
 
     implicitHeight: content.implicitHeight + Theme.notifications.padding * 2
@@ -90,7 +95,15 @@ Rectangle {
                 width: Theme.notifications.iconSize
                 height: width
                 visible: source.toString().length > 0 && status !== Image.Error
-                source: imagePath || (iconName ? (iconName.startsWith("/") || iconName.includes(":") ? iconName : Quickshell.iconPath(iconName)) : "")
+                source: {
+                    if (imagePath)
+                        return imagePath;
+                    if (!iconName)
+                        return "";
+                    if (iconName.startsWith("/") || iconName.includes(":"))
+                        return iconName;
+                    return Quickshell.iconPath(iconName);
+                }
                 sourceSize: Qt.size(width, height)
                 fillMode: Image.PreserveAspectFit
             }

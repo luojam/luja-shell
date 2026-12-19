@@ -125,7 +125,8 @@ Item {
             const text = lines.join("\n").trim();
             const lineBreak = text.indexOf("\n");
             const separator = lineBreak >= 0 ? lineBreak : root.resultSeparator(text);
-            const resultText = separator < 0 ? "" : text.slice(separator + (lineBreak >= 0 ? 1 : 3));
+            const separatorLength = lineBreak >= 0 ? 1 : 3;
+            const resultText = separator < 0 ? "" : text.slice(separator + separatorLength);
             const match = resultText.match(/^(approx\. )?([\s\S]+)$/);
             if (exitCode !== 0 || exitStatus !== 0 || errors.text.trim() || !match) {
                 root.errorMessage = "Could not calculate this expression.";

@@ -54,7 +54,11 @@ Column {
         title: "Wi-Fi"
         detail: root.controller.powerDetail
         enabled: root.controller.canTogglePower
-        actionText: enabled ? (root.controller.powered ? "Turn off" : "Turn on") : ""
+        actionText: {
+            if (!enabled)
+                return "";
+            return root.controller.powered ? "Turn off" : "Turn on";
+        }
         onClicked: root.controller.togglePower()
     }
 
@@ -133,7 +137,11 @@ Column {
             background: Rectangle {
                 color: Theme.colors.barBackground
                 radius: Theme.menu.rowRadius
-                border.color: passwordError.visible ? Theme.colors.critical : password.activeFocus ? Theme.colors.accent : Theme.colors.menuBorder
+                border.color: {
+                    if (passwordError.visible)
+                        return Theme.colors.critical;
+                    return password.activeFocus ? Theme.colors.accent : Theme.colors.menuBorder;
+                }
             }
             onTextEdited: passwordError.text = ""
             onAccepted: root.submitPassword()
@@ -184,7 +192,13 @@ Column {
                 Layout.fillWidth: true
                 enabled: root.controller.canChoose(network)
                 title: network.name || "Unnamed network"
-                detail: unseen ? "Saved · Not seen in scan" : Math.round(network.signalStrength * 100) + "% · " + WifiSecurityType.toString(network.security) + (network.known ? " · Saved" : "")
+                detail: {
+                    if (unseen)
+                        return "Saved · Not seen in scan";
+                    const strength = Math.round(network.signalStrength * 100);
+                    const security = WifiSecurityType.toString(network.security);
+                    return strength + "% · " + security + (network.known ? " · Saved" : "");
+                }
                 actionText: {
                     if (waiting)
                         return "Connecting…";

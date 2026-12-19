@@ -32,7 +32,11 @@ Column {
         title: "Bluetooth"
         detail: root.controller.powerDetail
         enabled: root.controller.canTogglePower
-        actionText: enabled ? (root.controller.powered ? "Turn off" : "Turn on") : ""
+        actionText: {
+            if (!enabled)
+                return "";
+            return root.controller.powered ? "Turn off" : "Turn on";
+        }
         onClicked: root.controller.togglePower()
     }
 
@@ -40,7 +44,11 @@ Column {
         width: root.width
         visible: root.controller.powered
         title: "Paired devices"
-        actionText: pairedDevices.count === 0 ? "" : (root.forgetMode ? "Cancel" : "Forget…")
+        actionText: {
+            if (pairedDevices.count === 0)
+                return "";
+            return root.forgetMode ? "Cancel" : "Forget…";
+        }
         onClicked: root.forgetMode = !root.forgetMode
     }
 
@@ -121,7 +129,11 @@ Column {
     PaneHeading {
         width: root.width
         visible: root.controller.powered
-        title: root.controller.scanStarting ? "Starting scan…" : root.controller.discovering ? "Scanning nearby…" : "Nearby devices"
+        title: {
+            if (root.controller.scanStarting)
+                return "Starting scan…";
+            return root.controller.discovering ? "Scanning nearby…" : "Nearby devices";
+        }
         actionText: {
             if (root.controller.canStopScan)
                 return root.controller.scanStarting ? "Cancel" : "Stop";

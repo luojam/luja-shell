@@ -16,7 +16,9 @@ Rectangle {
     readonly property string icon: {
         if (!audio || audio.muted)
             return "\u{f0581}";
-        return percentage === 0 ? "\u{f057f}" : percentage < 50 ? "\u{f0580}" : "\u{f057e}";
+        if (percentage === 0)
+            return "\u{f057f}";
+        return percentage < 50 ? "\u{f0580}" : "\u{f057e}";
     }
 
     implicitWidth: content.implicitWidth + Theme.bar.widgetPadding * 2
@@ -68,7 +70,7 @@ Rectangle {
             renderType: Theme.typography.textRenderType
             font.family: Theme.typography.iconFontFamily
             font.styleName: Theme.typography.iconFontStyle
-            font.pixelSize: Theme.typography.volumeIconFontPixelSize
+            font.pixelSize: Theme.typography.barIconFontPixelSize
             font.hintingPreference: Theme.typography.fontHintingPreference
         }
 
@@ -86,7 +88,11 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.max(volumeMetrics.advanceWidth("99%"), volumeMetrics.advanceWidth("MAX"), volumeMetrics.advanceWidth(text))
                 horizontalAlignment: Text.AlignRight
-                text: !root.audio ? "—" : root.percentage === 100 ? "MAX" : root.percentage + "%"
+                text: {
+                    if (!root.audio)
+                        return "—";
+                    return root.percentage === 100 ? "MAX" : root.percentage + "%";
+                }
             }
         }
     }

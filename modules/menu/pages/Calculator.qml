@@ -145,7 +145,13 @@ FocusScope {
                 objectName: "calculatorResult"
                 anchors.fill: parent
                 anchors.margins: 20
-                text: engine.errorMessage || (engine.result ? (engine.approximate ? "≈ " : "") + engine.result : "")
+                text: {
+                    if (engine.errorMessage)
+                        return engine.errorMessage;
+                    if (!engine.result)
+                        return "";
+                    return engine.approximate ? "≈ " + engine.result : engine.result;
+                }
                 color: engine.errorMessage ? Theme.colors.critical : Theme.colors.text
                 font.pointSize: engine.errorMessage ? 14 : 28
                 fontSizeMode: Text.Fit

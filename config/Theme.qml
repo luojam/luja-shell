@@ -39,7 +39,7 @@ Singleton {
         readonly property string barFontStyle: "Bold"
         readonly property string iconFontStyle: "Regular"
         readonly property int barFontPixelSize: 13
-        readonly property int volumeIconFontPixelSize: 15
+        readonly property int barIconFontPixelSize: 15
         readonly property int menuFontPointSize: 14
         readonly property int notificationFontPointSize: 11
         readonly property int textRenderType: Text.NativeRendering
@@ -61,7 +61,6 @@ Singleton {
         readonly property int widgetPadding: 8
         readonly property int trayPadding: 5
         readonly property int spacing: 4
-        readonly property int edgeMargin: 10
         readonly property int trayItemSize: 20
         readonly property int trayIconSize: 16
     }

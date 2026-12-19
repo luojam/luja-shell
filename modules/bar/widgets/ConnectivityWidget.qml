@@ -61,7 +61,7 @@ Row {
                 renderType: Theme.typography.textRenderType
                 font.family: Theme.typography.iconFontFamily
                 font.styleName: Theme.typography.iconFontStyle
-                font.pixelSize: Theme.typography.volumeIconFontPixelSize
+                font.pixelSize: Theme.typography.barIconFontPixelSize
                 font.hintingPreference: Theme.typography.fontHintingPreference
             }
 
@@ -77,7 +77,11 @@ Row {
 
         text: "Wi-Fi"
         opticalOffset: Qt.point(1, 1)
-        glyph: !root.connectivity.wifi.powered ? "\u{f05aa}" : root.connectivity.wifi.connected ? "\u{f05a9}" : "\u{f092f}"
+        glyph: {
+            if (!root.connectivity.wifi.powered)
+                return "\u{f05aa}";
+            return root.connectivity.wifi.connected ? "\u{f05a9}" : "\u{f092f}";
+        }
         onClicked: popup.toggle(wifiButton, wifiPane)
     }
 
@@ -85,7 +89,11 @@ Row {
         id: bluetoothButton
 
         text: "Bluetooth"
-        glyph: !root.connectivity.bluetooth.powered ? "\u{f00b2}" : root.connectivity.bluetooth.connected ? "\u{f00b1}" : "\u{f00af}"
+        glyph: {
+            if (!root.connectivity.bluetooth.powered)
+                return "\u{f00b2}";
+            return root.connectivity.bluetooth.connected ? "\u{f00b1}" : "\u{f00af}";
+        }
         onClicked: popup.toggle(bluetoothButton, bluetoothPane)
     }
 

@@ -12,7 +12,7 @@ PanelWindow {
 
     readonly property var visibleNotifications: server.trackedNotifications.values.slice(0, Math.max(0, Config.maxVisibleNotifications))
 
-    screen: Quickshell.screens.find(s => s.name === Config.preferredOutput) ?? Quickshell.screens[0]
+    screen: Config.preferredScreen
     visible: visibleNotifications.length > 0
     implicitWidth: Theme.notifications.width
     implicitHeight: Math.min(stack.implicitHeight, Math.max(1, (screen?.height ?? 0) - Theme.bar.height - Theme.notifications.margin * 2))

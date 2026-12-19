@@ -52,7 +52,13 @@ Rectangle {
                     preferredRendererType: Shape.CurveRenderer
 
                     property real barWidth: indicator.modelData.active && !root.specialWorkspaceActive ? Theme.workspaces.activeWidth : Theme.workspaces.inactiveWidth
-                    property color barColor: indicator.modelData.active ? Theme.colors.workspaceSelected : indicator.modelData.urgent ? Theme.colors.workspaceUrgent : indicator.occupied ? Theme.colors.workspaceOccupied : Theme.colors.workspaceEmpty
+                    property color barColor: {
+                        if (indicator.modelData.active)
+                            return Theme.colors.workspaceSelected;
+                        if (indicator.modelData.urgent)
+                            return Theme.colors.workspaceUrgent;
+                        return indicator.occupied ? Theme.colors.workspaceOccupied : Theme.colors.workspaceEmpty;
+                    }
 
                     ShapePath {
                         strokeWidth: -1

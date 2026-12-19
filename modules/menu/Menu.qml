@@ -39,7 +39,7 @@ PanelWindow {
 
         if (!visible) {
             const monitorName = Hyprland.focusedMonitor?.name ?? Config.preferredOutput;
-            screen = Quickshell.screens.find(s => s.name === monitorName) ?? Quickshell.screens[0];
+            screen = Config.screenForOutput(monitorName);
             for (const page of pages.children)
                 page.reset();
         }

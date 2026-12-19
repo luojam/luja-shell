@@ -13,10 +13,7 @@ Scope {
     required property Connectivity connectivity
 
     Variants {
-        model: {
-            const screen = Quickshell.screens.find(s => s.name === Config.preferredOutput) ?? Quickshell.screens[0];
-            return screen ? [screen] : [];
-        }
+        model: Config.preferredScreen ? [Config.preferredScreen] : []
 
         PanelWindow {
             id: bar
