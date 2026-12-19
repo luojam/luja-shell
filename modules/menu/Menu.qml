@@ -12,13 +12,6 @@ import "pages"
 PanelWindow {
     id: root
 
-    readonly property var tabs: [
-        { id: "launcher", title: "Applications", component: applicationsTab },
-        { id: "clipboard", title: "Clipboard", component: clipboardTab },
-        { id: "calculator", title: "Calculator", component: calculatorTab }
-    ]
-    property int currentIndex: 0
-
     visible: false
     implicitWidth: Theme.menu.width
     implicitHeight: Theme.menu.height
@@ -28,63 +21,36 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
-    function pageAt(index: int): var {
-        const loader = pages.itemAt(index) as Loader;
-        return loader?.item;
-    }
-
     function selectTab(index: int): void {
-        currentIndex = index;
-        pageAt(index)?.activate();
+        pages.currentIndex = index;
+        visible = true;
+        pages.currentPage.activate();
     }
 
     function cycleTab(direction: int): void {
-        selectTab((currentIndex + direction + tabs.length) % tabs.length);
+        selectTab((pages.currentIndex + direction + pages.count) % pages.count);
     }
 
-    function toggle(tabId: string): void {
-        const index = tabs.findIndex(tab => tab.id === tabId);
-        if (index < 0)
-            return;
-
-        if (visible) {
-            if (currentIndex === index)
-                visible = false;
-            else
-                selectTab(index);
+    function toggle(index: int): void {
+        if (visible && pages.currentIndex === index) {
+            visible = false;
             return;
         }
 
-        const monitorName = Hyprland.focusedMonitor?.name ?? Config.preferredOutput;
-        screen = Quickshell.screens.find(s => s.name === monitorName) ?? Quickshell.screens[0];
-        for (let i = 0; i < pages.count; i++)
-            pageAt(i)?.reset();
-        currentIndex = index;
-        visible = true;
+        if (!visible) {
+            const monitorName = Hyprland.focusedMonitor?.name ?? Config.preferredOutput;
+            screen = Quickshell.screens.find(s => s.name === monitorName) ?? Quickshell.screens[0];
+            for (const page of pages.children)
+                page.reset();
+        }
         selectTab(index);
     }
 
-    IpcHandler {
-        target: "launcher"
+    Connections {
+        target: root.visible ? pages.currentPage : null
 
-        function toggle(): void {
-            root.toggle("launcher");
-        }
-    }
-
-    IpcHandler {
-        target: "clipboard"
-
-        function toggle(): void {
-            root.toggle("clipboard");
-        }
-    }
-
-    IpcHandler {
-        target: "calculator"
-
-        function toggle(): void {
-            root.toggle("calculator");
+        function onCloseRequested(): void {
+            root.visible = false;
         }
     }
 
@@ -115,21 +81,6 @@ PanelWindow {
         onActivated: root.cycleTab(-1)
     }
 
-    Component {
-        id: applicationsTab
-        Applications {}
-    }
-
-    Component {
-        id: clipboardTab
-        Clipboard {}
-    }
-
-    Component {
-        id: calculatorTab
-        Calculator {}
-    }
-
     Rectangle {
         anchors.fill: parent
         color: Theme.colors.menuBackground
@@ -148,51 +99,57 @@ PanelWindow {
                 spacing: Theme.menu.tabDotSpacing
 
                 Repeater {
-                    model: root.tabs
+                    model: pages.children
 
                     Rectangle {
+                        id: tab
+
                         required property var modelData
                         required property int index
 
-                        objectName: modelData.id + "Tab"
+                        objectName: modelData.target + "Tab"
                         width: Theme.menu.tabDotSize
                         height: width
                         radius: width / 2
-                        color: root.currentIndex === index ? Theme.colors.accent : Theme.colors.mutedText
+                        color: Accessible.selected ? Theme.colors.accent : Theme.colors.mutedText
                         Accessible.role: Accessible.PageTab
                         Accessible.name: modelData.title
-                        Accessible.selected: root.currentIndex === index
+                        Accessible.selected: pages.currentIndex === index
+
+                        IpcHandler {
+                            target: tab.modelData.target
+
+                            function toggle(): void {
+                                root.toggle(tab.index);
+                            }
+                        }
                     }
                 }
             }
 
-            Item {
+            StackLayout {
+                id: pages
+
+                readonly property var currentPage: children[currentIndex]
+
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                visible: root.visible
+                enabled: visible
 
-                Repeater {
-                    id: pages
-                    model: root.tabs
+                Applications {
+                    readonly property string target: "launcher"
+                    readonly property string title: "Applications"
+                }
 
-                    Loader {
-                        id: page
+                Clipboard {
+                    readonly property string target: "clipboard"
+                    readonly property string title: "Clipboard"
+                }
 
-                        required property var modelData
-                        required property int index
-
-                        anchors.fill: parent
-                        sourceComponent: modelData.component
-                        visible: root.visible && root.currentIndex === index
-                        focus: visible
-
-                        Connections {
-                            target: page.item
-                            function onCloseRequested(): void {
-                                if (page.visible)
-                                    root.visible = false;
-                            }
-                        }
-                    }
+                Calculator {
+                    readonly property string target: "calculator"
+                    readonly property string title: "Calculator"
                 }
             }
         }
