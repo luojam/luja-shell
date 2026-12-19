@@ -9,25 +9,41 @@ FocusScope {
 
     property alias query: searchInput.text
     property alias searchObjectName: searchInput.objectName
-    property alias listView: results
+    property alias resultsObjectName: results.objectName
     property alias model: results.model
     property alias delegate: results.delegate
+    readonly property alias currentIndex: results.currentIndex
     property var entryHeight: index => Theme.menu.rowHeight
     property string placeholder: ""
     property string emptyMessage: ""
     property string errorMessage: ""
 
-    signal accepted()
+    signal accepted(int index)
     signal searchKeyPressed(var event)
 
     function reset(): void {
         query = "";
-        results.currentIndex = results.count > 0 ? 0 : -1;
-        results.positionViewAtBeginning();
+        results.resetSelection();
     }
 
     function activate(): void {
         searchInput.forceActiveFocus();
+    }
+
+    function select(index: int): void {
+        if (results.count === 0)
+            return;
+
+        results.currentIndex = Math.max(0, Math.min(results.count - 1, index));
+        results.positionViewAtIndex(results.currentIndex, ListView.Contain);
+    }
+
+    function accept(index: int): void {
+        if (index < 0 || index >= results.count)
+            return;
+
+        results.currentIndex = index;
+        accepted(index);
     }
 
     ColumnLayout {
@@ -57,8 +73,8 @@ FocusScope {
                 selectByMouse: true
                 focus: true
 
-                Keys.onUpPressed: results.moveSelection(-1)
-                Keys.onDownPressed: results.moveSelection(1)
+                Keys.onUpPressed: root.select(root.currentIndex - 1)
+                Keys.onDownPressed: root.select(root.currentIndex + 1)
                 Keys.onLeftPressed: event => {
                     if (text.length === 0)
                         results.movePage(-1);
@@ -79,8 +95,8 @@ FocusScope {
                         root.searchKeyPressed(event);
                     }
                 }
-                Keys.onReturnPressed: root.accepted()
-                Keys.onEnterPressed: root.accepted()
+                Keys.onReturnPressed: root.accept(root.currentIndex)
+                Keys.onEnterPressed: root.accept(root.currentIndex)
 
                 Text {
                     anchors.fill: parent
@@ -110,17 +126,11 @@ FocusScope {
                 boundsBehavior: Flickable.StopAtBounds
                 highlightMoveDuration: Theme.animations.menuHighlightDuration
 
-                onModelChanged: {
+                onModelChanged: resetSelection()
+
+                function resetSelection(): void {
                     currentIndex = count > 0 ? 0 : -1;
                     positionViewAtBeginning();
-                }
-
-                function moveSelection(direction: int): void {
-                    if (count === 0)
-                        return;
-
-                    currentIndex = Math.max(0, Math.min(count - 1, currentIndex + direction));
-                    positionViewAtIndex(currentIndex, ListView.Contain);
                 }
 
                 function movePage(direction: int): void {

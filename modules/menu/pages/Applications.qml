@@ -61,11 +61,11 @@ FocusScope {
 
         anchors.fill: parent
         searchObjectName: "applicationSearch"
-        listView.objectName: "applications"
+        resultsObjectName: "applications"
         placeholder: "Search applications…"
         model: root.filteredApplications
         emptyMessage: query.trim() ? "No matching applications" : "No applications found"
-        onAccepted: root.launch(root.filteredApplications[listView.currentIndex] ?? null)
+        onAccepted: index => root.launch(root.filteredApplications[index] ?? null)
 
         delegate: Rectangle {
             id: row
@@ -73,7 +73,7 @@ FocusScope {
             required property DesktopEntry modelData
             required property int index
 
-            width: page.listView.width
+            width: ListView.view.width
             height: Theme.menu.rowHeight
             radius: Theme.menu.rowRadius
             color: ListView.isCurrentItem ? Theme.colors.menuSelection : Theme.colors.transparent
@@ -113,10 +113,7 @@ FocusScope {
 
             MouseArea {
                 anchors.fill: parent
-                onClicked: {
-                    page.listView.currentIndex = row.index;
-                    root.launch(row.modelData);
-                }
+                onClicked: page.accept(row.index)
             }
         }
     }

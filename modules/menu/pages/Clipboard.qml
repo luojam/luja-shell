@@ -10,7 +10,7 @@ FocusScope {
 
     property var filteredEntries: []
     property var savedSelection: null
-    readonly property var selectedEntry: filteredEntries[page.listView.currentIndex]
+    readonly property var selectedEntry: filteredEntries[page.currentIndex]
 
     signal closeRequested
 
@@ -34,7 +34,7 @@ FocusScope {
     function updateEntries(): void {
         const selection = selectedEntry ? {
             id: selectedEntry.id,
-            index: page.listView.currentIndex
+            index: page.currentIndex
         } : savedSelection;
         savedSelection = history.active ? null : selection;
         filteredEntries = filterEntries();
@@ -42,8 +42,7 @@ FocusScope {
             return;
 
         const index = filteredEntries.findIndex(entry => entry.id === selection.id);
-        page.listView.currentIndex = index >= 0 ? index : Math.min(selection.index, filteredEntries.length - 1);
-        page.listView.positionViewAtIndex(page.listView.currentIndex, ListView.Contain);
+        page.select(index >= 0 ? index : selection.index);
     }
 
     ClipboardHistory {
@@ -59,7 +58,7 @@ FocusScope {
 
         anchors.fill: parent
         searchObjectName: "clipboardSearch"
-        listView.objectName: "clipboardEntries"
+        resultsObjectName: "clipboardEntries"
         placeholder: "Search clipboard history…"
         model: root.filteredEntries
         entryHeight: index => root.filteredEntries[index]?.image ? Theme.menu.clipboardImageRowHeight : Theme.menu.rowHeight
@@ -75,7 +74,7 @@ FocusScope {
             root.savedSelection = null;
             root.filteredEntries = root.filterEntries();
         }
-        onAccepted: history.copy(root.selectedEntry)
+        onAccepted: index => history.copy(root.filteredEntries[index])
         onSearchKeyPressed: event => {
             if (event.key === Qt.Key_Delete && (event.modifiers & Qt.AltModifier) && (event.modifiers & Qt.ShiftModifier)) {
                 history.clear();
@@ -95,7 +94,7 @@ FocusScope {
             required property var modelData
             required property int index
 
-            width: page.listView.width
+            width: ListView.view.width
             height: page.entryHeight(index)
             radius: Theme.menu.rowRadius
             color: ListView.isCurrentItem ? Theme.colors.menuSelection : Theme.colors.transparent
@@ -173,10 +172,7 @@ FocusScope {
 
             MouseArea {
                 anchors.fill: parent
-                onClicked: {
-                    page.listView.currentIndex = row.index;
-                    history.copy(row.modelData);
-                }
+                onClicked: page.accept(row.index)
             }
         }
     }
