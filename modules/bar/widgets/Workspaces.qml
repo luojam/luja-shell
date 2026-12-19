@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Hyprland
-import "../../config"
+import "../../../config"
 
 Rectangle {
     id: root

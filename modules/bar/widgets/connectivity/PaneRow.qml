@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
-import "../../../config"
+import "../../../../config"
 
 T.AbstractButton {
     id: root

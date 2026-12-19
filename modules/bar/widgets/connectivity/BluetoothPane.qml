@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
-import "../../../config"
-import "../../connectivity"
+import "../../../../config"
+import "../../../connectivity"
 
 Column {
     id: root
@@ -27,7 +27,7 @@ Column {
 
     onForgetModeChanged: confirmForget = null
 
-    MenuRow {
+    PaneRow {
         width: root.width
         title: "Bluetooth"
         detail: root.controller.powerDetail
@@ -36,7 +36,7 @@ Column {
         onClicked: root.controller.togglePower()
     }
 
-    MenuHeading {
+    PaneHeading {
         width: root.width
         visible: root.controller.powered
         title: "Paired devices"
@@ -44,7 +44,7 @@ Column {
         onClicked: root.forgetMode = !root.forgetMode
     }
 
-    MenuRow {
+    PaneRow {
         width: root.width
         visible: root.controller.powered && pairedDevices.count === 0
         title: "No paired devices"
@@ -61,7 +61,7 @@ Column {
         onCountChanged: if (count === 0)
             root.forgetMode = false
 
-        MenuRow {
+        PaneRow {
             id: pairedRow
 
             required property BluetoothDevice modelData
@@ -118,7 +118,7 @@ Column {
         }
     }
 
-    MenuHeading {
+    PaneHeading {
         width: root.width
         visible: root.controller.powered
         title: root.controller.scanStarting ? "Starting scan…" : root.controller.discovering ? "Scanning nearby…" : "Nearby devices"
@@ -130,7 +130,7 @@ Column {
         onClicked: root.controller.canStopScan ? root.controller.stopScan() : root.controller.startScan()
     }
 
-    MenuRow {
+    PaneRow {
         width: root.width
         visible: root.controller.powered && nearbyDevices.count === 0
         title: "No nearby devices"
@@ -146,7 +146,7 @@ Column {
             comparisonMode: ObjectComparison.Identity
         }
 
-        MenuRow {
+        PaneRow {
             required property BluetoothDevice modelData
             readonly property int status: root.controller.deviceStatus(modelData)
 

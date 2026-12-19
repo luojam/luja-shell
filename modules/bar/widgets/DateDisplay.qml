@@ -1,9 +1,9 @@
 import QtQuick
 import Quickshell
-import "../../config"
+import "../../../config"
 
 Rectangle {
-    implicitWidth: timeText.implicitWidth + Theme.bar.widgetPadding * 2
+    implicitWidth: dateText.implicitWidth + Theme.bar.widgetPadding * 2
     implicitHeight: Theme.bar.widgetHeight
     radius: Theme.bar.widgetRadius
     color: Theme.colors.barBackground
@@ -14,10 +14,10 @@ Rectangle {
     }
 
     Text {
-        id: timeText
+        id: dateText
 
         anchors.centerIn: parent
-        text: Qt.formatDateTime(clock.date, "HH:mm")
+        text: Qt.formatDateTime(clock.date, "ddd dd MMM")
         color: Theme.colors.text
         renderType: Theme.typography.textRenderType
         font.family: Theme.typography.fontFamily

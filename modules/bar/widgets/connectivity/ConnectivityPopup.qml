@@ -1,19 +1,19 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Quickshell
-import "../../../config"
+import "../../../../config"
 
 PopupWindow {
     id: root
 
-    property Component page
+    property Component pane
 
-    function toggle(button: Item, menu: Component): void {
-        const wasOpen = visible && page === menu;
+    function toggle(button: Item, requestedPane: Component): void {
+        const wasOpen = visible && pane === requestedPane;
         visible = false;
         if (!wasOpen) {
             anchor.item = button;
-            page = menu;
+            pane = requestedPane;
             visible = true;
         }
     }
@@ -53,7 +53,7 @@ PopupWindow {
 
                 width: scroll.width
                 active: root.visible
-                sourceComponent: root.page
+                sourceComponent: root.pane
                 onLoaded: scroll.contentY = 0
             }
         }

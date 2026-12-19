@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Templates as T
 import "../../../config"
 import "../../connectivity"
+import "connectivity"
 
 Row {
     id: root
@@ -17,12 +18,12 @@ Row {
 
     ScanDemand.Request {
         demand: root.connectivity.wifi.scanDemand
-        active: popup.visible && popup.page === wifiPage
+        active: popup.visible && popup.pane === wifiPane
     }
 
     ScanDemand.Request {
         demand: root.connectivity.bluetooth.scanDemand
-        active: popup.visible && popup.page === bluetoothPage
+        active: popup.visible && popup.pane === bluetoothPane
     }
 
     component StatusButton: T.AbstractButton {
@@ -77,7 +78,7 @@ Row {
         text: "Wi-Fi"
         opticalOffset: Qt.point(1, 1)
         glyph: !root.connectivity.wifi.powered ? "\u{f05aa}" : root.connectivity.wifi.connected ? "\u{f05a9}" : "\u{f092f}"
-        onClicked: popup.toggle(wifiButton, wifiPage)
+        onClicked: popup.toggle(wifiButton, wifiPane)
     }
 
     StatusButton {
@@ -85,21 +86,21 @@ Row {
 
         text: "Bluetooth"
         glyph: !root.connectivity.bluetooth.powered ? "\u{f00b2}" : root.connectivity.bluetooth.connected ? "\u{f00b1}" : "\u{f00af}"
-        onClicked: popup.toggle(bluetoothButton, bluetoothPage)
+        onClicked: popup.toggle(bluetoothButton, bluetoothPane)
     }
 
     Component {
-        id: wifiPage
+        id: wifiPane
 
-        WifiMenu {
+        WifiPane {
             controller: root.connectivity.wifi
         }
     }
 
     Component {
-        id: bluetoothPage
+        id: bluetoothPane
 
-        BluetoothMenu {
+        BluetoothPane {
             controller: root.connectivity.bluetooth
         }
     }

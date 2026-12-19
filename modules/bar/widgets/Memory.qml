@@ -1,6 +1,6 @@
 import QtQuick
 import Quickshell.Io
-import "../../config"
+import "../../../config"
 
 Rectangle {
     id: root

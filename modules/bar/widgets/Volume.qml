@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Services.Pipewire
-import "../../helpers"
-import "../../config"
+import "../../../helpers"
+import "../../../config"
 
 Rectangle {
     id: root

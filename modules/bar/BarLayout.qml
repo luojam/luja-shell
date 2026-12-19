@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import "../../config"
 import "../connectivity"
-import "connectivity"
+import "widgets"
 
 Item {
     id: root

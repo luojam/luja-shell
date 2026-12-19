@@ -5,8 +5,8 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Networking
-import "../../../config"
-import "../../connectivity"
+import "../../../../config"
+import "../../../connectivity"
 
 Column {
     id: root
@@ -49,7 +49,7 @@ Column {
         }
     }
 
-    MenuRow {
+    PaneRow {
         width: root.width
         title: "Wi-Fi"
         detail: root.controller.powerDetail
@@ -58,13 +58,13 @@ Column {
         onClicked: root.controller.togglePower()
     }
 
-    MenuHeading {
+    PaneHeading {
         width: root.width
         visible: root.controller.powered && root.showNetworks
         title: "Networks"
     }
 
-    MenuRow {
+    PaneRow {
         width: root.width
         visible: root.controller.powered && root.showNetworks && networks.count === 0
         enabled: false
@@ -78,7 +78,7 @@ Column {
         onVisibleChanged: if (visible)
             cancelForget.forceActiveFocus()
 
-        MenuHeading {
+        PaneHeading {
             id: cancelForget
 
             width: parent.width
@@ -87,7 +87,7 @@ Column {
             onClicked: root.networkToForget = null
         }
 
-        MenuRow {
+        PaneRow {
             width: parent.width
             title: "Remove all saved profiles?"
             actionText: "Forget"
@@ -109,7 +109,7 @@ Column {
                 password.forceActiveFocus();
         }
 
-        MenuHeading {
+        PaneHeading {
             width: root.width
             title: root.passwordNetwork?.name || "Unnamed network"
             actionText: root.controller.pending ? "" : "Back"
@@ -150,7 +150,7 @@ Column {
             font.pixelSize: Theme.typography.barFontPixelSize
         }
 
-        MenuRow {
+        PaneRow {
             width: root.width
             title: root.controller.pending ? "Connecting…" : "Connect"
             enabled: password.length > 0 && root.canSubmitPassword
@@ -175,7 +175,7 @@ Column {
             visible: root.showNetworks
             spacing: Theme.menu.rowSpacing
 
-            MenuRow {
+            PaneRow {
                 readonly property WifiNetwork network: networkRow.modelData
                 readonly property bool unseen: root.controller.isUnseen(network)
                 readonly property bool supported: root.controller.supportsConnection(network)
@@ -197,7 +197,7 @@ Column {
                 onClicked: root.controller.choose(network)
             }
 
-            MenuRow {
+            PaneRow {
                 Layout.preferredWidth: implicitContentWidth + leftPadding + rightPadding
                 visible: root.controller.canForget(networkRow.modelData)
                 title: "Forget"
