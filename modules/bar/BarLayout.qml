@@ -29,29 +29,14 @@ Item {
         x: (root.width - core.width) / 2 - core.x
         width: content.width
         height: root.height
+        expansion: root.expansion
+        coreBounds: Qt.rect(core.x, content.y + core.y, core.width, core.height)
+        coreItemBounds: [content.slotBounds(core, clock), content.slotBounds(core, workspaces)]
+        feedbackBounds: content.volumeFeedback ? content.slotBounds(quickControls, volumeSlot) : Qt.rect(0, 0, 0, 0)
         notched: root.style === "notch"
         radius: Theme.bar.widgetRadius
         shoulderRadius: Theme.bar.shoulderRadius
         color: Theme.colors.barBackground
-
-        collapsedPillBounds: {
-            if (root.expansion === 1)
-                return [];
-
-            const pills = [Qt.rect(core.x + clock.x, content.y + core.y + clock.y, clock.width, clock.height), Qt.rect(core.x + workspaces.x, content.y + core.y + workspaces.y, workspaces.width, workspaces.height)];
-            if (content.volumeFeedback)
-                pills.push(Qt.rect(content.volumeX, content.y + quickControls.y + volumeSlot.y, volumeSlot.width, volumeSlot.height));
-            return pills;
-        }
-        expandedPillBounds: {
-            const origin = core.x + core.width / 2;
-            return Qt.rect(origin * (1 - root.expansion), height - content.height, width * root.expansion, content.height);
-        }
-        notchBounds: {
-            const progress = root.expansion;
-            const collapsedWidth = content.volumeFeedback ? content.volumeX + volumeSlot.width - core.x : core.width;
-            return Qt.rect(core.x * (1 - progress), 0, collapsedWidth + (width - collapsedWidth) * progress, height);
-        }
 
         Row {
             id: content
@@ -61,7 +46,10 @@ Item {
             readonly property bool expandedContentInteractive: root.expansion === 1
             readonly property bool volumeVisible: expandedContentVisible || volumeFeedback
             readonly property bool volumeInteractive: expandedContentInteractive || volumeFeedback
-            readonly property real volumeX: quickControls.x + volumeSlot.x
+
+            function slotBounds(group: Item, slot: Item): rect {
+                return Qt.rect(group.x + slot.x, y + group.y + slot.y, slot.width, slot.height);
+            }
 
             y: {
                 const gap = surface.height - height;

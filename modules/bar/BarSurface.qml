@@ -8,9 +8,10 @@ Item {
     id: root
 
     default property alias contentData: content.data
-    required property list<rect> collapsedPillBounds
-    required property rect expandedPillBounds
-    required property rect notchBounds
+    required property real expansion
+    required property rect coreBounds
+    required property list<rect> coreItemBounds
+    property rect feedbackBounds
     required property bool notched
     property real radius: 0
     property real shoulderRadius: 0
@@ -18,34 +19,44 @@ Item {
 
     readonly property real maskPadding: notched ? shoulderRadius : 0
 
+    component Pill: Rectangle {
+        required property rect bounds
+
+        x: bounds.x
+        y: bounds.y
+        width: bounds.width
+        height: bounds.height
+        radius: root.radius
+        color: Qt.alpha(root.color, 1)
+        visible: width > 0
+    }
+
     data: [
         Component {
             id: pillSilhouette
 
             Item {
-                Repeater {
-                    model: root.collapsedPillBounds
+                Item {
+                    visible: root.expansion < 1
 
-                    delegate: Rectangle {
-                        required property rect modelData
+                    Repeater {
+                        model: root.coreItemBounds
 
-                        x: modelData.x
-                        y: modelData.y
-                        width: modelData.width
-                        height: modelData.height
-                        radius: root.radius
-                        color: Qt.alpha(root.color, 1)
+                        delegate: Pill {
+                            required property rect modelData
+                            bounds: modelData
+                        }
+                    }
+
+                    Pill {
+                        bounds: root.feedbackBounds
                     }
                 }
 
-                Rectangle {
-                    x: root.expandedPillBounds.x
-                    y: root.expandedPillBounds.y
-                    width: root.expandedPillBounds.width
-                    height: root.expandedPillBounds.height
-                    radius: root.radius
-                    color: Qt.alpha(root.color, 1)
-                    visible: width > 0
+                Pill {
+                    readonly property real origin: root.coreBounds.x + root.coreBounds.width / 2
+
+                    bounds: Qt.rect(origin * (1 - root.expansion), root.coreBounds.y, root.width * root.expansion, root.coreBounds.height)
                 }
             }
         },
@@ -56,14 +67,14 @@ Item {
                 Shape {
                     id: expandedShape
 
+                    readonly property real collapsedWidth: Math.max(root.coreBounds.width, root.feedbackBounds.right - root.coreBounds.x)
                     readonly property real cornerRadius: Math.min(root.radius, width / 2, height / 2)
                     readonly property real topInset: -root.shoulderRadius
                     readonly property real topDepth: root.shoulderRadius
 
-                    x: root.notchBounds.x
-                    y: root.notchBounds.y
-                    width: root.notchBounds.width
-                    height: root.notchBounds.height
+                    x: root.coreBounds.x * (1 - root.expansion)
+                    width: collapsedWidth + (root.width - collapsedWidth) * root.expansion
+                    height: root.height
                     preferredRendererType: Shape.CurveRenderer
 
                     ShapePath {
