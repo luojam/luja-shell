@@ -10,29 +10,19 @@ Row {
 
     required property Connectivity connectivity
 
-    readonly property bool wifiOpen: popup.visible && popup.page === wifiPage
-    readonly property bool bluetoothOpen: popup.visible && popup.page === bluetoothPage
-
     spacing: Theme.bar.spacing
 
     onEnabledChanged: if (!enabled)
         popup.visible = false
-    onWifiOpenChanged: {
-        if (wifiOpen)
-            connectivity.wifi.requestScan(root);
-        else
-            connectivity.wifi.releaseScan(root);
-    }
-    onBluetoothOpenChanged: {
-        if (bluetoothOpen)
-            connectivity.bluetooth.requestScan(root);
-        else
-            connectivity.bluetooth.releaseScan(root);
+
+    ScanDemand.Request {
+        demand: root.connectivity.wifi.scanDemand
+        active: popup.visible && popup.page === wifiPage
     }
 
-    Component.onDestruction: {
-        connectivity?.wifi?.releaseScan(root);
-        connectivity?.bluetooth?.releaseScan(root);
+    ScanDemand.Request {
+        demand: root.connectivity.bluetooth.scanDemand
+        active: popup.visible && popup.page === bluetoothPage
     }
 
     component StatusButton: T.AbstractButton {

@@ -8,11 +8,17 @@ import Quickshell.Bluetooth
 Scope {
     id: root
 
-    enum DeviceRequest {
-        NoRequest,
-        Connect,
-        Disconnect,
-        Pair
+    enum DeviceStatus {
+        Blocked,
+        Unpaired,
+        Pairing,
+        PairingFailed,
+        Disconnected,
+        Connecting,
+        ConnectFailed,
+        Connected,
+        Disconnecting,
+        DisconnectFailed
     }
 
     // Quickshell falls back to Disabled when BlueZ lacks PowerState, even if Powered is true.
@@ -39,19 +45,49 @@ Scope {
     readonly property bool discovering: state.adapter?.discovering ?? false
     readonly property bool canStopScan: state.adapter !== null && session.adapter === state.adapter && scanTimer.running && !state.stopRequested
     readonly property bool scanStarting: canStopScan && !discovering
-    readonly property bool canStartScan: state.scanOwner !== null && powered && !discovering && !scanTimer.running && (!session.adapter || session.adapter === state.adapter)
+    readonly property bool canStartScan: scanDemand.requested && powered && !discovering && !scanTimer.running && (!session.adapter || session.adapter === state.adapter)
+    readonly property ScanDemand scanDemand: ScanDemand {
+        onOwnerChanged: {
+            if (owner)
+                Qt.callLater(state.syncDiscovery);
+            else
+                root.stopScan();
+        }
+    }
 
     function togglePower(): void {
         if (canTogglePower)
             state.adapter.enabled = !powered;
     }
 
-    function isChanging(device: BluetoothDevice): bool {
-        return device.state === BluetoothDeviceState.Connecting || device.state === BluetoothDeviceState.Disconnecting;
+    function deviceStatus(device: BluetoothDevice): int {
+        if (!device.paired) {
+            if (device.blocked)
+                return BluetoothController.Blocked;
+            if (device.pairing)
+                return BluetoothController.Pairing;
+            return state.attempts.get(device) === BluetoothController.Pairing ? BluetoothController.PairingFailed : BluetoothController.Unpaired;
+        }
+
+        if (device.state === BluetoothDeviceState.Connecting)
+            return BluetoothController.Connecting;
+        if (device.state === BluetoothDeviceState.Disconnecting)
+            return BluetoothController.Disconnecting;
+        if (device.blocked)
+            return BluetoothController.Blocked;
+
+        const attempt = state.attempts.get(device);
+        if (device.connected)
+            return attempt === BluetoothController.Disconnecting ? BluetoothController.DisconnectFailed : BluetoothController.Connected;
+        return attempt === BluetoothController.Connecting ? BluetoothController.ConnectFailed : BluetoothController.Disconnected;
     }
 
     function canForget(device: BluetoothDevice): bool {
-        return state.hasDevice(device) && device.paired && !isChanging(device);
+        if (!state.hasDevice(device) || !device.paired)
+            return false;
+
+        const status = deviceStatus(device);
+        return status !== BluetoothController.Connecting && status !== BluetoothController.Disconnecting;
     }
 
     function forget(device: BluetoothDevice): void {
@@ -63,17 +99,11 @@ Scope {
         return canForget(device) && !device.blocked;
     }
 
-    function deviceRequest(device: BluetoothDevice): int {
-        return state.deviceRequests.get(device) ?? BluetoothController.NoRequest;
-    }
-
     function toggleConnection(device: BluetoothDevice): void {
         if (!canToggleConnection(device))
             return;
 
-        const connect = !device.connected;
-        state.setDeviceRequest(device, connect ? BluetoothController.Connect : BluetoothController.Disconnect);
-        device.connected = connect;
+        device.connected = !device.connected;
     }
 
     function canTogglePairing(device: BluetoothDevice): bool {
@@ -85,21 +115,11 @@ Scope {
             return;
 
         if (device.pairing) {
-            state.setDeviceRequest(device, BluetoothController.NoRequest);
+            state.clearAttempt(device);
             device.cancelPair();
         } else {
-            state.setDeviceRequest(device, BluetoothController.Pair);
             device.pair();
         }
-    }
-
-    function requestScan(owner: QtObject): void {
-        state.scanOwner = owner;
-    }
-
-    function releaseScan(owner: QtObject): void {
-        if (state.scanOwner === owner)
-            state.scanOwner = null;
     }
 
     function startScan(): void {
@@ -121,7 +141,7 @@ Scope {
     }
 
     onPoweredChanged: {
-        if (powered && state.scanOwner)
+        if (powered && scanDemand.requested)
             state.retryAfterPowerOn = true;
         Qt.callLater(state.syncDiscovery);
     }
@@ -132,42 +152,36 @@ Scope {
 
         readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter
         readonly property var devices: adapter?.devices.values ?? []
-        property var deviceRequests: new Map()
-        property QtObject scanOwner: null
+        property var attempts: new Map()
         property bool stopRequested: false
         property bool autoStartPending: false
         property bool retryAfterPowerOn: false
 
         onAdapterChanged: Qt.callLater(syncDiscovery)
         onDevicesChanged: {
-            if (deviceRequests.size)
-                deviceRequests = new Map([...deviceRequests].filter(([device]) => devices.includes(device)));
-        }
-        onScanOwnerChanged: {
-            if (scanOwner)
-                Qt.callLater(syncDiscovery);
-            else
-                root.stopScan();
+            if (attempts.size)
+                attempts = new Map([...attempts].filter(([device]) => devices.includes(device)));
         }
 
         function hasDevice(device: BluetoothDevice): bool {
             return root.powered && device !== null && device.adapter === adapter;
         }
 
-        function setDeviceRequest(device: BluetoothDevice, request: int): void {
-            if (root.deviceRequest(device) === request)
+        function recordAttempt(device: BluetoothDevice, status: int): void {
+            attempts = new Map(attempts).set(device, status);
+        }
+
+        function clearAttempt(device: BluetoothDevice): void {
+            if (!attempts.has(device))
                 return;
 
-            const requests = new Map(deviceRequests);
-            if (request === BluetoothController.NoRequest)
-                requests.delete(device);
-            else
-                requests.set(device, request);
-            deviceRequests = requests;
+            const remaining = new Map(attempts);
+            remaining.delete(device);
+            attempts = remaining;
         }
 
         function syncDiscovery(): void {
-            autoStartPending = scanOwner !== null && root.powered;
+            autoStartPending = root.scanDemand.requested && root.powered;
             if (!autoStartPending || session.adapter !== adapter)
                 requestStop();
             startIfPending();
@@ -203,13 +217,27 @@ Scope {
 
             target: modelData
 
+            function onStateChanged(): void {
+                if (!modelData.paired)
+                    return;
+
+                const status = root.deviceStatus(modelData);
+                if (status === BluetoothController.Connecting || status === BluetoothController.Disconnecting)
+                    state.recordAttempt(modelData, status);
+            }
+
             function onConnectedChanged(): void {
-                if (root.deviceRequest(modelData) !== BluetoothController.Pair)
-                    state.setDeviceRequest(modelData, BluetoothController.NoRequest);
+                if (state.attempts.get(modelData) !== BluetoothController.Pairing)
+                    state.clearAttempt(modelData);
+            }
+
+            function onPairingChanged(): void {
+                if (modelData.pairing)
+                    state.recordAttempt(modelData, BluetoothController.Pairing);
             }
 
             function onPairedChanged(): void {
-                state.setDeviceRequest(modelData, BluetoothController.NoRequest);
+                state.clearAttempt(modelData);
             }
         }
     }

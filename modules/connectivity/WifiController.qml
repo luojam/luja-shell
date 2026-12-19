@@ -47,14 +47,7 @@ Scope {
     readonly property WifiNetwork connectingNetwork: pending ? state.network : null
     readonly property bool pending: state.tracking && state.phase !== WifiController.StartingTimedOut
 
-    function requestScan(owner: QtObject): void {
-        state.scanOwner = owner;
-    }
-
-    function releaseScan(owner: QtObject): void {
-        if (state.scanOwner === owner)
-            state.scanOwner = null;
-    }
+    readonly property ScanDemand scanDemand: ScanDemand {}
 
     function togglePower(): void {
         if (canTogglePower)
@@ -115,7 +108,7 @@ Scope {
             network.forget();
     }
 
-    Component.onDestruction: state.scanOwner = null
+    Component.onDestruction: scanDemand.owner = null
 
     QtObject {
         id: state
@@ -126,7 +119,6 @@ Scope {
         }
         readonly property WifiDevice activeDevice: Networking.wifiEnabled && Networking.wifiHardwareEnabled ? device : null
 
-        property QtObject scanOwner: null
         property WifiNetwork network: null
         property int phase: WifiController.Idle
         property bool usedPassword: false
@@ -193,7 +185,7 @@ Scope {
     Binding {
         target: state.activeDevice
         property: "scannerEnabled"
-        when: state.scanOwner !== null && state.activeDevice !== null
+        when: root.scanDemand.requested && state.activeDevice !== null
         value: true
     }
 

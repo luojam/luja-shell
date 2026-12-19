@@ -65,9 +65,8 @@ Column {
             id: pairedRow
 
             required property BluetoothDevice modelData
-            readonly property bool changing: root.controller.isChanging(modelData)
             readonly property bool confirming: root.confirmForget === modelData
-            readonly property int request: root.controller.deviceRequest(modelData)
+            readonly property int status: root.controller.deviceStatus(modelData)
 
             width: root.width
             visible: root.controller.powered
@@ -75,17 +74,24 @@ Column {
             detail: {
                 if (confirming)
                     return "Remove this pairing?";
-                if (changing)
-                    return modelData.state === BluetoothDeviceState.Connecting ? "Connecting…" : "Disconnecting…";
-                if (modelData.blocked)
+                switch (status) {
+                case BluetoothController.Connecting:
+                    return "Connecting…";
+                case BluetoothController.Disconnecting:
+                    return "Disconnecting…";
+                case BluetoothController.Blocked:
                     return "Blocked";
-                if (request === BluetoothController.Connect && !modelData.connected)
+                case BluetoothController.ConnectFailed:
                     return "Could not connect · Retry";
-                if (request === BluetoothController.Disconnect && modelData.connected)
+                case BluetoothController.DisconnectFailed:
                     return "Could not disconnect · Retry";
-                if (modelData.connected && modelData.batteryAvailable)
-                    return "Connected · " + Math.round(modelData.battery * 100) + "% battery";
-                return modelData.connected ? "Connected" : "Disconnected";
+                case BluetoothController.Connected:
+                    if (modelData.batteryAvailable)
+                        return "Connected · " + Math.round(modelData.battery * 100) + "% battery";
+                    return "Connected";
+                default:
+                    return "Disconnected";
+                }
             }
             enabled: root.forgetMode ? root.controller.canForget(modelData) : root.controller.canToggleConnection(modelData)
             actionText: {
@@ -142,21 +148,29 @@ Column {
 
         MenuRow {
             required property BluetoothDevice modelData
+            readonly property int status: root.controller.deviceStatus(modelData)
 
             width: root.width
             visible: root.controller.powered
             title: modelData.name || modelData.address
             detail: {
-                if (modelData.blocked)
+                switch (status) {
+                case BluetoothController.Blocked:
                     return "Blocked";
-                if (modelData.pairing)
+                case BluetoothController.Pairing:
                     return "Pairing… Check your pairing agent for a prompt.";
-                if (root.controller.deviceRequest(modelData) === BluetoothController.Pair)
+                case BluetoothController.PairingFailed:
                     return "Not paired · Check your pairing agent and retry.";
-                return modelData.address;
+                default:
+                    return modelData.address;
+                }
             }
             enabled: root.controller.canTogglePairing(modelData)
-            actionText: !enabled ? "" : modelData.pairing ? "Cancel" : "Pair"
+            actionText: {
+                if (!enabled)
+                    return "";
+                return status === BluetoothController.Pairing ? "Cancel" : "Pair";
+            }
             onClicked: root.controller.togglePairing(modelData)
         }
     }
