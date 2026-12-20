@@ -7,7 +7,9 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import "../../config"
-import "pages"
+import "applications"
+import "calculator"
+import "clipboard"
 
 PanelWindow {
     id: root

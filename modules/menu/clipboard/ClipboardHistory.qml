@@ -1,4 +1,4 @@
-import QtQuick
+import QtQml
 import Quickshell
 import Quickshell.Io
 
@@ -40,7 +40,7 @@ Scope {
     }
 
     component HistoryProcess: Process {
-        readonly property string helper: Quickshell.shellPath("modules/menu/pages/clipboard/clipboard.sh")
+        readonly property string helper: Quickshell.shellPath("modules/menu/clipboard/clipboard.sh")
         readonly property string output: collector.text
 
         stdout: StdioCollector {

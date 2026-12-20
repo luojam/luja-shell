@@ -1,6 +1,6 @@
 pragma ComponentBehavior: Bound
 
-import QtQuick
+import QtQml
 import QtQml.Models
 import Quickshell
 import Quickshell.Bluetooth

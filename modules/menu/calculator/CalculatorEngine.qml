@@ -1,7 +1,8 @@
-import QtQuick
+import QtQml
+import Quickshell
 import Quickshell.Io
 
-Item {
+Scope {
     id: root
 
     property string expression: ""
@@ -58,12 +59,7 @@ Item {
         debounce.stop();
         process.revision = revision;
         // Keep diagnostics: qalc's terse mode silently drops invalid operators.
-        process.exec([
-            "env", "LC_ALL=C", "qalc", "--defaults", "--nocurrencies", "--time", "1000",
-            "--set", "color 0", "--set", "unicode off",
-            "--set", "approximation approximate",
-            "--set", "fractions off", "--", expression.trim()
-        ]);
+        process.exec(["env", "LC_ALL=C", "qalc", "--defaults", "--nocurrencies", "--time", "1000", "--set", "color 0", "--set", "unicode off", "--set", "approximation approximate", "--set", "fractions off", "--", expression.trim()]);
         watchdog.restart();
     }
 
@@ -88,8 +84,12 @@ Item {
 
         property int revision: -1
 
-        stdout: StdioCollector { id: output }
-        stderr: StdioCollector { id: errors }
+        stdout: StdioCollector {
+            id: output
+        }
+        stderr: StdioCollector {
+            id: errors
+        }
 
         onExited: (exitCode, exitStatus) => {
             watchdog.stop();

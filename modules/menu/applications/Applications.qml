@@ -3,36 +3,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import "../../../config"
-import "../../../helpers"
 import ".."
 
 FocusScope {
     id: root
 
-    readonly property var applications: DesktopEntries.applications.values
-    readonly property var filteredApplications: filterApplications(applications, page.query)
-
-    signal closeRequested()
-
-    function filterApplications(entries: var, query: string): var {
-        const term = query.trim().toLowerCase();
-        return entries.map(entry => {
-            const name = entry.name.toLowerCase();
-            let rank = -1;
-            if (!term || name === term)
-                rank = 0;
-            else if (name.startsWith(term))
-                rank = 1;
-            else if (name.includes(term))
-                rank = 2;
-            else if ((entry.genericName || "").toLowerCase().includes(term)
-                     || (entry.keywords || []).some(keyword => keyword.toLowerCase().includes(term)))
-                rank = 3;
-            return { entry: entry, rank: rank };
-        }).filter(match => match.rank >= 0)
-          .sort((a, b) => a.rank - b.rank || a.entry.name.localeCompare(b.entry.name))
-          .map(match => match.entry);
-    }
+    signal closeRequested
 
     function reset(): void {
         page.reset();
@@ -42,18 +18,9 @@ FocusScope {
         page.activate();
     }
 
-    function launch(entry: DesktopEntry): void {
-        if (!entry)
-            return;
-
-        closeRequested();
-        if (entry.runInTerminal) {
-            Ghostty.launch(entry.command, {
-                workingDirectory: entry.workingDirectory
-            });
-        } else {
-            entry.execute();
-        }
+    ApplicationLauncher {
+        id: launcher
+        query: page.query
     }
 
     MenuPage {
@@ -63,9 +30,16 @@ FocusScope {
         searchObjectName: "applicationSearch"
         resultsObjectName: "applications"
         placeholder: "Search applications…"
-        model: root.filteredApplications
+        model: launcher.results
         emptyMessage: query.trim() ? "No matching applications" : "No applications found"
-        onAccepted: index => root.launch(root.filteredApplications[index] ?? null)
+        onAccepted: index => {
+            const entry = launcher.results[index];
+            if (!entry)
+                return;
+
+            root.closeRequested();
+            launcher.launch(entry);
+        }
 
         delegate: Rectangle {
             id: row

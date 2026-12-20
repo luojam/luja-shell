@@ -4,7 +4,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import "../../../config"
-import "calculator"
 
 FocusScope {
     id: root
@@ -23,10 +22,11 @@ FocusScope {
     }
 
     function copyResult(): void {
-        if (engine.result) {
-            Quickshell.clipboardText = engine.result;
-            copiedTimer.restart();
-        }
+        if (!engine.result)
+            return;
+
+        Quickshell.clipboardText = engine.result;
+        copiedTimer.restart();
     }
 
     onVisibleChanged: copiedTimer.stop()
