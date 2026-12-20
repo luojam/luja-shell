@@ -4,36 +4,27 @@ import QtQuick
 import "../../../config"
 import ".."
 
-FocusScope {
+SearchablePage {
     id: root
 
     property var filteredEntries: []
     property var savedSelection: null
-    readonly property var selectedEntry: filteredEntries[page.currentIndex]
+    readonly property var selectedEntry: filteredEntries[currentIndex]
 
-    signal closeRequested
+    onReset: savedSelection = null
 
     function filterEntries(): var {
-        const term = page.query.trim().toLowerCase();
+        const term = query.trim().toLowerCase();
         if (!term)
             return history.entries;
 
         return history.entries.filter(entry => entry.preview.toLowerCase().includes(term));
     }
 
-    function reset(): void {
-        savedSelection = null;
-        page.reset();
-    }
-
-    function activate(): void {
-        page.activate();
-    }
-
     function updateEntries(): void {
         const selection = selectedEntry ? {
             id: selectedEntry.id,
-            index: page.currentIndex
+            index: currentIndex
         } : savedSelection;
         savedSelection = history.active ? null : selection;
         filteredEntries = filterEntries();
@@ -41,7 +32,7 @@ FocusScope {
             return;
 
         const index = filteredEntries.findIndex(entry => entry.id === selection.id);
-        page.select(index >= 0 ? index : selection.index);
+        select(index >= 0 ? index : selection.index);
     }
 
     ClipboardHistory {
@@ -52,127 +43,122 @@ FocusScope {
         onCopied: root.closeRequested()
     }
 
-    MenuPage {
-        id: page
+    searchObjectName: "clipboardSearch"
+    resultsObjectName: "clipboardEntries"
+    placeholder: "Search clipboard history…"
+    model: root.filteredEntries
+    entryHeight: index => root.filteredEntries[index]?.image ? Theme.menu.clipboardImageRowHeight : Theme.menu.rowHeight
+    errorMessage: history.errorMessage
+    emptyMessage: {
+        if (history.loading)
+            return "Loading clipboard history…";
+        if (query.trim())
+            return "No matching clipboard entries";
+        return "Clipboard history is empty";
+    }
+    onQueryChanged: {
+        root.savedSelection = null;
+        root.filteredEntries = root.filterEntries();
+    }
+    onAccepted: index => history.copy(root.filteredEntries[index])
+    onSearchKeyPressed: event => {
+        if (event.key === Qt.Key_Delete && (event.modifiers & Qt.AltModifier) && (event.modifiers & Qt.ShiftModifier)) {
+            history.clear();
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Delete && (query.length === 0 || (event.modifiers & Qt.AltModifier))) {
+            history.remove(root.selectedEntry);
+            event.accepted = true;
+        } else if (event.key === Qt.Key_P && (event.modifiers & Qt.AltModifier)) {
+            history.togglePin(root.selectedEntry);
+            event.accepted = true;
+        }
+    }
 
-        anchors.fill: parent
-        searchObjectName: "clipboardSearch"
-        resultsObjectName: "clipboardEntries"
-        placeholder: "Search clipboard history…"
-        model: root.filteredEntries
-        entryHeight: index => root.filteredEntries[index]?.image ? Theme.menu.clipboardImageRowHeight : Theme.menu.rowHeight
-        errorMessage: history.errorMessage
-        emptyMessage: {
-            if (history.loading)
-                return "Loading clipboard history…";
-            if (query.trim())
-                return "No matching clipboard entries";
-            return "Clipboard history is empty";
-        }
-        onQueryChanged: {
-            root.savedSelection = null;
-            root.filteredEntries = root.filterEntries();
-        }
-        onAccepted: index => history.copy(root.filteredEntries[index])
-        onSearchKeyPressed: event => {
-            if (event.key === Qt.Key_Delete && (event.modifiers & Qt.AltModifier) && (event.modifiers & Qt.ShiftModifier)) {
-                history.clear();
-                event.accepted = true;
-            } else if (event.key === Qt.Key_Delete && (query.length === 0 || (event.modifiers & Qt.AltModifier))) {
-                history.remove(root.selectedEntry);
-                event.accepted = true;
-            } else if (event.key === Qt.Key_P && (event.modifiers & Qt.AltModifier)) {
-                history.togglePin(root.selectedEntry);
-                event.accepted = true;
+    delegate: Rectangle {
+        id: row
+
+        required property var modelData
+        required property int index
+
+        width: ListView.view.width
+        height: root.entryHeight(index)
+        radius: Theme.menu.rowRadius
+        color: ListView.isCurrentItem ? Theme.colors.menuSelection : Theme.colors.transparent
+
+        Row {
+            id: statusIcons
+
+            anchors.left: parent.left
+            anchors.leftMargin: Theme.menu.rowPadding
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 6
+
+            Text {
+                objectName: "clipboardCurrentIndicator"
+
+                anchors.verticalCenter: parent.verticalCenter
+                visible: row.modelData.id === history.currentEntryId
+                text: "\uf0ea"
+                color: Theme.colors.workspaceSelected
+                font.family: Theme.typography.iconFontFamily
+                font.pointSize: Theme.typography.menuFontPointSize
+                renderType: Theme.typography.textRenderType
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: row.modelData.pinned
+                text: "\uf08d"
+                color: Theme.colors.clipboardPinned
+                font.family: Theme.typography.iconFontFamily
+                font.pointSize: Theme.typography.menuFontPointSize
+                renderType: Theme.typography.textRenderType
             }
         }
 
-        delegate: Rectangle {
-            id: row
+        Item {
+            anchors.fill: parent
+            anchors.leftMargin: Theme.menu.rowPadding + (statusIcons.width > 0 ? statusIcons.width + 6 : 0)
+            anchors.rightMargin: Theme.menu.rowPadding
 
-            required property var modelData
-            required property int index
-
-            width: ListView.view.width
-            height: page.entryHeight(index)
-            radius: Theme.menu.rowRadius
-            color: ListView.isCurrentItem ? Theme.colors.menuSelection : Theme.colors.transparent
-
-            Row {
-                id: statusIcons
+            Loader {
+                id: imagePreview
 
                 anchors.left: parent.left
-                anchors.leftMargin: Theme.menu.rowPadding
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 6
-
-                Text {
-                    objectName: "clipboardCurrentIndicator"
-
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: row.modelData.id === history.currentEntryId
-                    text: "\uf0ea"
-                    color: Theme.colors.workspaceSelected
-                    font.family: Theme.typography.iconFontFamily
-                    font.pointSize: Theme.typography.menuFontPointSize
-                    renderType: Theme.typography.textRenderType
-                }
-
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: row.modelData.pinned
-                    text: "\uf08d"
-                    color: Theme.colors.clipboardPinned
-                    font.family: Theme.typography.iconFontFamily
-                    font.pointSize: Theme.typography.menuFontPointSize
-                    renderType: Theme.typography.textRenderType
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.topMargin: Theme.menu.rowPadding
+                anchors.bottomMargin: Theme.menu.rowPadding
+                width: parent.width * 0.6
+                active: root.visible && row.modelData.image !== null
+                sourceComponent: ClipboardImage {
+                    entryId: row.modelData.id
                 }
             }
 
-            Item {
-                anchors.fill: parent
-                anchors.leftMargin: Theme.menu.rowPadding + (statusIcons.width > 0 ? statusIcons.width + 6 : 0)
-                anchors.rightMargin: Theme.menu.rowPadding
-
-                Loader {
-                    id: imagePreview
-
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    anchors.topMargin: Theme.menu.rowPadding
-                    anchors.bottomMargin: Theme.menu.rowPadding
-                    width: parent.width * 0.6
-                    active: root.visible && row.modelData.image !== null
-                    sourceComponent: ClipboardImage {
-                        entryId: row.modelData.id
-                    }
+            Text {
+                anchors.left: parent.left
+                anchors.leftMargin: row.modelData.image ? ((imagePreview.item as ClipboardImage)?.previewWidth ?? imagePreview.width) + Theme.menu.rowPadding : 0
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                verticalAlignment: Text.AlignVCenter
+                text: {
+                    const image = row.modelData.image;
+                    return image ? image.format.toUpperCase() + " · " + image.width + " × " + image.height + " · " + image.size : row.modelData.preview;
                 }
-
-                Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: row.modelData.image ? ((imagePreview.item as ClipboardImage)?.previewWidth ?? imagePreview.width) + Theme.menu.rowPadding : 0
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    verticalAlignment: Text.AlignVCenter
-                    text: {
-                        const image = row.modelData.image;
-                        return image ? image.format.toUpperCase() + " · " + image.width + " × " + image.height + " · " + image.size : row.modelData.preview;
-                    }
-                    textFormat: Text.PlainText
-                    color: Theme.colors.text
-                    font.family: Theme.typography.fontFamily
-                    font.pointSize: Theme.typography.menuFontPointSize
-                    elide: Text.ElideRight
-                    renderType: Theme.typography.textRenderType
-                }
+                textFormat: Text.PlainText
+                color: Theme.colors.text
+                font.family: Theme.typography.fontFamily
+                font.pointSize: Theme.typography.menuFontPointSize
+                elide: Text.ElideRight
+                renderType: Theme.typography.textRenderType
             }
+        }
 
-            MouseArea {
-                anchors.fill: parent
-                onClicked: page.accept(row.index)
-            }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.accept(row.index)
         }
     }
 }

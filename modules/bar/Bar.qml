@@ -7,49 +7,47 @@ import Quickshell.Wayland
 import "../../config"
 import "../connectivity"
 
-Scope {
+Variants {
     id: root
 
     required property Connectivity connectivity
 
-    Variants {
-        model: Config.preferredScreen ? [Config.preferredScreen] : []
+    model: Config.preferredScreen ? [Config.preferredScreen] : []
 
-        PanelWindow {
-            id: bar
-            required property ShellScreen modelData
-            property bool expanded: false
+    PanelWindow {
+        id: bar
+        required property ShellScreen modelData
+        property bool expanded: false
 
-            screen: modelData
-            implicitHeight: Theme.bar.height
-            color: Theme.colors.transparent
-            WlrLayershell.namespace: 'luja-bar'
+        screen: modelData
+        implicitHeight: Theme.bar.height
+        color: Theme.colors.transparent
+        WlrLayershell.namespace: 'luja-bar'
 
-            anchors {
-                top: true
-                left: true
-                right: true
+        anchors {
+            top: true
+            left: true
+            right: true
+        }
+
+        IpcHandler {
+            target: "bar"
+
+            function toggle(): void {
+                bar.expanded = !bar.expanded;
             }
 
-            IpcHandler {
-                target: "bar"
-
-                function toggle(): void {
-                    bar.expanded = !bar.expanded;
-                }
-
-                function toggleStyle(): void {
-                    Config.barStyle = Config.barStyle === "pill" ? "notch" : "pill";
-                }
+            function toggleStyle(): void {
+                Config.barStyle = Config.barStyle === "pill" ? "notch" : "pill";
             }
+        }
 
-            BarLayout {
-                anchors.fill: parent
-                screen: bar.screen
-                connectivity: root.connectivity
-                style: Config.barStyle
-                expanded: bar.expanded
-            }
+        BarLayout {
+            anchors.fill: parent
+            screen: bar.screen
+            connectivity: root.connectivity
+            style: Config.barStyle
+            expanded: bar.expanded
         }
     }
 }

@@ -26,7 +26,7 @@ PanelWindow {
     function selectTab(index: int): void {
         pages.currentIndex = index;
         visible = true;
-        pages.currentPage.activate();
+        pages.currentPage.forceActiveFocus();
     }
 
     function cycleTab(direction: int): void {
@@ -43,9 +43,24 @@ PanelWindow {
             const monitorName = Hyprland.focusedMonitor?.name ?? Config.preferredOutput;
             screen = Config.screenForOutput(monitorName);
             for (const page of pages.children)
-                page.reset();
+                (page as MenuPage).reset();
         }
         selectTab(index);
+    }
+
+    Instantiator {
+        model: pages.children
+
+        delegate: IpcHandler {
+            required property MenuPage modelData
+            required property int index
+
+            target: modelData.target
+
+            function toggle(): void {
+                root.toggle(index);
+            }
+        }
     }
 
     Connections {
@@ -104,9 +119,7 @@ PanelWindow {
                     model: pages.children
 
                     Rectangle {
-                        id: tab
-
-                        required property var modelData
+                        required property MenuPage modelData
                         required property int index
 
                         objectName: modelData.target + "Tab"
@@ -117,14 +130,6 @@ PanelWindow {
                         Accessible.role: Accessible.PageTab
                         Accessible.name: modelData.title
                         Accessible.selected: pages.currentIndex === index
-
-                        IpcHandler {
-                            target: tab.modelData.target
-
-                            function toggle(): void {
-                                root.toggle(tab.index);
-                            }
-                        }
                     }
                 }
             }
@@ -132,7 +137,7 @@ PanelWindow {
             StackLayout {
                 id: pages
 
-                readonly property var currentPage: children[currentIndex]
+                readonly property MenuPage currentPage: children[currentIndex] as MenuPage
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -140,18 +145,18 @@ PanelWindow {
                 enabled: visible
 
                 Applications {
-                    readonly property string target: "launcher"
-                    readonly property string title: "Applications"
+                    target: "launcher"
+                    title: "Applications"
                 }
 
                 Clipboard {
-                    readonly property string target: "clipboard"
-                    readonly property string title: "Clipboard"
+                    target: "clipboard"
+                    title: "Clipboard"
                 }
 
                 Calculator {
-                    readonly property string target: "calculator"
-                    readonly property string title: "Calculator"
+                    target: "calculator"
+                    title: "Calculator"
                 }
             }
         }

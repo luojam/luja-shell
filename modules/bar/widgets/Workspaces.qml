@@ -35,7 +35,7 @@ Rectangle {
         Repeater {
             model: Hyprland.workspaces
 
-            delegate: Item {
+            delegate: Shape {
                 id: indicator
 
                 required property HyprlandWorkspace modelData
@@ -44,49 +44,43 @@ Rectangle {
                 width: Theme.workspaces.slotSize
                 height: Theme.workspaces.slotSize
                 visible: root.monitor !== null && modelData.monitor === root.monitor && !modelData.name.startsWith("special:")
+                preferredRendererType: Shape.CurveRenderer
 
-                Shape {
-                    id: bar
+                property real barWidth: modelData.active && !root.specialWorkspaceActive ? Theme.workspaces.activeWidth : Theme.workspaces.inactiveWidth
+                property color barColor: {
+                    if (modelData.active)
+                        return Theme.colors.workspaceSelected;
+                    if (modelData.urgent)
+                        return Theme.colors.workspaceUrgent;
+                    return occupied ? Theme.colors.workspaceOccupied : Theme.colors.workspaceEmpty;
+                }
 
-                    anchors.fill: parent
-                    preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeWidth: -1
+                    fillColor: indicator.barColor
 
-                    property real barWidth: indicator.modelData.active && !root.specialWorkspaceActive ? Theme.workspaces.activeWidth : Theme.workspaces.inactiveWidth
-                    property color barColor: {
-                        if (indicator.modelData.active)
-                            return Theme.colors.workspaceSelected;
-                        if (indicator.modelData.urgent)
-                            return Theme.colors.workspaceUrgent;
-                        return indicator.occupied ? Theme.colors.workspaceOccupied : Theme.colors.workspaceEmpty;
+                    PathRectangle {
+                        x: (indicator.width - width) / 2
+                        y: (indicator.height - height) / 2
+                        width: indicator.barWidth
+                        height: Theme.workspaces.activeHeight
+                        radius: Theme.workspaces.indicatorRadius
                     }
+                }
 
-                    ShapePath {
-                        strokeWidth: -1
-                        fillColor: bar.barColor
-
-                        PathRectangle {
-                            x: (bar.width - width) / 2
-                            y: (bar.height - height) / 2
-                            width: bar.barWidth
-                            height: Theme.workspaces.activeHeight
-                            radius: Theme.workspaces.indicatorRadius
-                        }
+                Behavior on barWidth {
+                    NumberAnimation {
+                        duration: Theme.animations.workspaceDuration
+                        easing.type: Theme.animations.workspaceEasing
+                        easing.bezierCurve: Theme.animations.workspaceCurve
                     }
+                }
 
-                    Behavior on barWidth {
-                        NumberAnimation {
-                            duration: Theme.animations.workspaceDuration
-                            easing.type: Theme.animations.workspaceEasing
-                            easing.bezierCurve: Theme.animations.workspaceCurve
-                        }
-                    }
-
-                    Behavior on barColor {
-                        ColorAnimation {
-                            duration: Theme.animations.workspaceDuration
-                            easing.type: Theme.animations.workspaceEasing
-                            easing.bezierCurve: Theme.animations.workspaceCurve
-                        }
+                Behavior on barColor {
+                    ColorAnimation {
+                        duration: Theme.animations.workspaceDuration
+                        easing.type: Theme.animations.workspaceEasing
+                        easing.bezierCurve: Theme.animations.workspaceCurve
                     }
                 }
             }

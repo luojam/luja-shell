@@ -4,21 +4,16 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import "../../../config"
+import ".."
 
-FocusScope {
+MenuPage {
     id: root
 
     readonly property bool copied: copiedTimer.running
 
-    signal closeRequested
-
-    function reset(): void {
+    onReset: {
         input.clear();
         copiedTimer.stop();
-    }
-
-    function activate(): void {
-        input.forceActiveFocus();
     }
 
     function copyResult(): void {
@@ -47,7 +42,7 @@ FocusScope {
         enabled: root.visible
         onActivated: {
             root.reset();
-            root.activate();
+            root.forceActiveFocus();
         }
     }
 
