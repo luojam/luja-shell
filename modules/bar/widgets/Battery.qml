@@ -1,0 +1,41 @@
+import QtQuick
+import Quickshell.Services.UPower
+import "../../../config"
+import "../style"
+
+Row {
+    id: root
+
+    readonly property UPowerDevice battery: UPower.displayDevice
+    readonly property int percentage: Math.round(battery.percentage * 100)
+    readonly property bool charging: battery.state === UPowerDeviceState.Charging
+    readonly property bool low: !charging && percentage <= 15
+
+    visible: battery.ready && battery.isPresent && battery.isLaptopBattery
+    height: Theme.bar.widgetHeight
+    leftPadding: Theme.bar.widgetPadding
+    rightPadding: Theme.bar.widgetPadding
+    spacing: Theme.bar.spacing
+
+    BarText {
+        anchors.verticalCenter: parent.verticalCenter
+        font.family: Theme.typography.iconFontFamily
+        font.styleName: Theme.typography.iconFontStyle
+        font.pixelSize: Theme.typography.barIconFontPixelSize
+        color: root.low ? Theme.colors.critical : Theme.colors.text
+        text: {
+            if (root.charging)
+                return "\u{f0084}";
+            if (root.low)
+                return "\u{f0083}";
+            // Nerd Font's 10% through 90% battery glyphs are consecutive.
+            const level = Math.round(root.percentage / 10);
+            return level >= 10 ? "\u{f0079}" : String.fromCodePoint(0xf0079 + level);
+        }
+    }
+
+    BarText {
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.percentage + "%"
+    }
+}

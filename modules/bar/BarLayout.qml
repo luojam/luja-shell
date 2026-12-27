@@ -31,7 +31,7 @@ Item {
         height: root.height
         expansion: root.expansion
         coreBounds: Qt.rect(core.x, content.y + core.y, core.width, core.height)
-        coreItemBounds: [content.slotBounds(core, clock), content.slotBounds(core, workspaces)]
+        coreItemBounds: core.visibleChildren.map(slot => content.slotBounds(core, slot))
         feedbackBounds: content.volumeFeedback ? content.slotBounds(quickControls, volumeSlot) : Qt.rect(0, 0, 0, 0)
         notched: root.style === "notch"
         radius: Theme.bar.widgetRadius
@@ -79,17 +79,16 @@ Item {
                 spacing: Theme.bar.spacing
 
                 DateTimeDisplay {
-                    id: clock
-
                     format: "HH:mm"
                     color: Theme.colors.transparent
                 }
 
                 Workspaces {
-                    id: workspaces
                     screen: root.screen
                     color: Theme.colors.transparent
                 }
+
+                Battery {}
             }
 
             Row {
