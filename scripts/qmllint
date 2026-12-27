@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Lint all repository QML with Qt and a temporary Quickshell import tree."""
+
+import argparse
+import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+QT = Path("/usr/lib/qt6")
+FIXES = ("hyprland", "names", "bluetooth", "models", "panel", "window", "edges", "menu")
+
+
+def add_directive(directory, directive):
+    path = directory / "qmldir"
+    text = path.read_text()
+    if not any(line.split()[:2] == directive.split() for line in text.splitlines()):
+        path.write_text(text.rstrip() + "\n" + directive + "\n")
+
+
+def opaque_stub(name):
+    return f'Component {{ isTypeOpaque: true; name: "{name}"; accessSemantics: "value" }}'
+
+
+def correct_metadata(qs, fixes):
+    for path in qs.rglob("*.qmltypes"):
+        original = text = path.read_text()
+
+        # Quickshell #1558: an empty umbrella module needs an actual export.
+        # Reuse the metadata of its existing IPC import rather than invent a type.
+        if "hyprland" in fixes and path.name == "quickshell-hyprland.qmltypes":
+            ipc = "_Ipc/quickshell-hyprland-ipc.qmltypes"
+            if "Module {}" in text and (path.parent / ipc).is_file():
+                add_directive(path.parent, f"typeinfo {ipc}")
+
+        # PR #1300: qualify local C++ type references, including nested enums.
+        if "names" in fixes:
+            local = r'^        name: "(qs::(?:network|bluetooth|io|hyprland::ipc)::\w+)"'
+            for name in re.findall(local, text, re.MULTILINE):
+                short = name.split("::")[-1]
+                text = re.sub(rf'\btype: "{short}(?=::|")', f'type: "{name}', text)
+
+        # PR #1299: use the real core model instead of shadowing it with opaque stubs.
+        if "bluetooth" in fixes and path.name == "quickshell-bluetooth.qmltypes":
+            add_directive(path.parent, "depends Quickshell")
+        if "models" in fixes:
+            text = text.replace(opaque_stub("UntypedObjectModel"), "")
+
+        if path.name == "quickshell-window.qmltypes":
+            # Issue #543: the platform supplies the concrete PanelWindow at runtime.
+            if "panel" in fixes:
+                panel = 'exports: ["Quickshell._Window/PanelWindow 0.0"]'
+                text = text.replace(panel + "\n        isCreatable: false", panel)
+
+            # PR #1220: the core <-> _Window cycle hides core types like PopupAnchor.
+            # This also exposes core exports through _Window, which we never import directly.
+            if "window" in fixes and 'type: "PopupAnchor"' in text:
+                core = qs / "quickshell-core.qmltypes"
+                if core.is_file() and '"Quickshell/PopupAnchor ' in core.read_text():
+                    add_directive(path.parent, f"typeinfo ../{core.name}")
+
+        # src/core/types.hpp: Q_DECLARE_FLAGS(Flags, Enum) on Edges.
+        if "edges" in fixes and path.name == "quickshell-core.qmltypes":
+            stub = opaque_stub("Edges::Flags")
+            if stub in text:
+                flags, count = re.subn(
+                    r'(name: "Edges"[^{}]*Enum \{\s+)name: "Enum"',
+                    r'\1name: "Flags"; alias: "Enum"; isFlag: true',
+                    text,
+                )
+                if count == 1:
+                    text = flags.replace(stub, "")
+
+        # src/dbus/dbusmenu/dbusmenu.hpp: DBusMenuHandle inherits QsMenuHandle.
+        if "menu" in fixes and path.name == "quickshell-service-statusnotifier.qmltypes":
+            text = text.replace(
+                'isTypeOpaque: true\n        name: "qs::dbus::dbusmenu::DBusMenuHandle"\n'
+                '        accessSemantics: "value"',
+                'name: "qs::dbus::dbusmenu::DBusMenuHandle"\n        accessSemantics: "reference"\n'
+                '        prototype: "qs::menu::QsMenuHandle"',
+            )
+
+        if text != original:
+            path.write_text(text)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--unpatched", action="store_true", help="use installed metadata as-is")
+    mode.add_argument(
+        "--without", action="append", choices=FIXES, default=[],
+        help="omit one correction (repeatable)",
+    )
+    args = parser.parse_args()
+
+    files = sorted(path.relative_to(ROOT) for path in ROOT.rglob("*.qml") if path.is_file())
+    command = [
+        QT / "bin/qmllint", "-W", "0", "--bare",
+        "-i", "config/qmldir", "-i", "helpers/qmldir",
+    ]
+    with tempfile.TemporaryDirectory(prefix="luja-qmllint-") as temp:
+        if not args.unpatched:
+            qs = shutil.copytree(QT / "qml/Quickshell", Path(temp) / "Quickshell")
+            correct_metadata(qs, set(FIXES) - set(args.without))
+            command.extend(["-I", temp])
+        command.extend(["-I", QT / "qml", "--", *files])
+        return subprocess.run(command, cwd=ROOT, check=False).returncode
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except OSError as error:
+        raise SystemExit(f"qmllint: {error}") from error

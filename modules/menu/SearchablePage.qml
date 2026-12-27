@@ -126,7 +126,7 @@ MenuPage {
                     let distance = 0;
                     while (target + direction >= 0 && target + direction < count) {
                         const next = target + direction;
-                        const step = root.entryHeight(direction > 0 ? target : next) + spacing;
+                        const step = root.entryHeight(direction > 0 ? target : next) + spacing; // qmllint disable use-proper-function
                         if (distance + step > height + spacing && target !== currentIndex)
                             break;
                         distance += step;

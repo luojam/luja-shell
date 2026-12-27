@@ -39,31 +39,6 @@ Scope {
         }
     }
 
-    component HistoryProcess: Process {
-        readonly property string helper: Quickshell.shellPath("modules/menu/clipboard/clipboard.sh")
-        readonly property string output: collector.text
-
-        stdout: StdioCollector {
-            id: collector
-            waitForEnd: true
-        }
-        stderr: StdioCollector {}
-    }
-
-    component Preview: HistoryProcess {
-        required property string entryId
-        property string source: ""
-        property bool failed: false
-
-        command: ["bash", helper, "image", entryId]
-        running: true
-        onExited: (exitCode, exitStatus) => {
-            failed = exitCode !== 0 || exitStatus !== 0 || !output;
-            if (!failed)
-                source = "data:application/octet-stream;base64," + output;
-        }
-    }
-
     HistoryProcess {
         id: request
 
@@ -154,6 +129,7 @@ Scope {
         command: ["bash", helper, "current"]
         stdinEnabled: true
         running: true
+
         onStarted: {
             write(snapshot);
             stdinEnabled = false;
@@ -161,6 +137,31 @@ Scope {
         onExited: (exitCode, exitStatus) => {
             if (exitCode === 0 && exitStatus === 0)
                 entryId = output.trim();
+        }
+    }
+    component HistoryProcess: Process {
+        readonly property string helper: Quickshell.shellPath("modules/menu/clipboard/clipboard.sh")
+        readonly property string output: collector.text
+
+        stdout: StdioCollector {
+            id: collector
+
+            waitForEnd: true
+        }
+        stderr: StdioCollector {}
+    }
+    component Preview: HistoryProcess {
+        required property string entryId
+        property string source: ""
+        property bool failed: false
+
+        command: ["bash", helper, "image", entryId]
+        running: true
+
+        onExited: (exitCode, exitStatus) => {
+            failed = exitCode !== 0 || exitStatus !== 0 || !output;
+            if (!failed)
+                source = "data:application/octet-stream;base64," + output;
         }
     }
 }

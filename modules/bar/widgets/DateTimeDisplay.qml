@@ -15,6 +15,7 @@ Rectangle {
 
     SystemClock {
         id: clock
+
         precision: SystemClock.Minutes
     }
 

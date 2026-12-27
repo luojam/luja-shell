@@ -46,24 +46,6 @@ SearchablePage {
             return "No matching clipboard entries";
         return "Clipboard history is empty";
     }
-    onReset: savedSelection = null
-    onQueryChanged: {
-        root.savedSelection = null;
-        root.filteredEntries = root.filterEntries();
-    }
-    onAccepted: index => history.copy(root.filteredEntries[index])
-    onSearchKeyPressed: event => {
-        if (event.key === Qt.Key_Delete && (event.modifiers & Qt.AltModifier) && (event.modifiers & Qt.ShiftModifier)) {
-            history.clear();
-            event.accepted = true;
-        } else if (event.key === Qt.Key_Delete && (query.length === 0 || (event.modifiers & Qt.AltModifier))) {
-            history.remove(root.selectedEntry);
-            event.accepted = true;
-        } else if (event.key === Qt.Key_P && (event.modifiers & Qt.AltModifier)) {
-            history.togglePin(root.selectedEntry);
-            event.accepted = true;
-        }
-    }
 
     delegate: Rectangle {
         id: row
@@ -72,7 +54,7 @@ SearchablePage {
         required property int index
 
         width: ListView.view.width
-        height: root.entryHeight(index)
+        height: root.entryHeight(index) // qmllint disable use-proper-function
         radius: Theme.menu.rowRadius
         color: ListView.isCurrentItem ? Theme.colors.menuSelection : Theme.colors.transparent
 
@@ -86,7 +68,6 @@ SearchablePage {
 
             Text {
                 objectName: "clipboardCurrentIndicator"
-
                 anchors.verticalCenter: parent.verticalCenter
                 visible: row.modelData.id === history.currentEntryId
                 text: "\uf0ea"
@@ -122,6 +103,7 @@ SearchablePage {
                 anchors.bottomMargin: Theme.menu.rowPadding
                 width: parent.width * 0.6
                 active: root.visible && row.modelData.image !== null
+
                 sourceComponent: ClipboardImage {
                     entryId: row.modelData.id
                 }
@@ -149,7 +131,27 @@ SearchablePage {
 
         MouseArea {
             anchors.fill: parent
+
             onClicked: root.accept(row.index)
+        }
+    }
+
+    onReset: savedSelection = null
+    onQueryChanged: {
+        root.savedSelection = null;
+        root.filteredEntries = root.filterEntries();
+    }
+    onAccepted: index => history.copy(root.filteredEntries[index])
+    onSearchKeyPressed: event => {
+        if (event.key === Qt.Key_Delete && (event.modifiers & Qt.AltModifier) && (event.modifiers & Qt.ShiftModifier)) {
+            history.clear();
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Delete && (query.length === 0 || (event.modifiers & Qt.AltModifier))) {
+            history.remove(root.selectedEntry);
+            event.accepted = true;
+        } else if (event.key === Qt.Key_P && (event.modifiers & Qt.AltModifier)) {
+            history.togglePin(root.selectedEntry);
+            event.accepted = true;
         }
     }
 
@@ -157,6 +159,7 @@ SearchablePage {
         id: history
 
         active: root.visible
+
         onEntriesChanged: root.updateEntries()
         onCopied: root.closeRequested()
     }

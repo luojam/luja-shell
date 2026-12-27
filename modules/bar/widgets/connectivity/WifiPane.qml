@@ -12,7 +12,6 @@ Column {
     id: root
 
     required property WifiController controller
-
     property WifiNetwork networkToForget: null
     property WifiNetwork passwordNetwork: null
     readonly property bool confirmingForget: controller.canForget(networkToForget)
@@ -41,12 +40,12 @@ Column {
         dismissPassword()
 
     Connections {
-        target: root.controller
-
         function onPasswordRequested(network: WifiNetwork): void {
             root.networkToForget = null;
             root.passwordNetwork = network;
         }
+
+        target: root.controller
     }
 
     PaneRow {
@@ -59,6 +58,7 @@ Column {
                 return "";
             return root.controller.powered ? "Turn off" : "Turn on";
         }
+
         onClicked: root.controller.togglePower()
     }
 
@@ -79,6 +79,7 @@ Column {
         width: root.width
         visible: root.confirmingForget
         spacing: Theme.menu.rowSpacing
+
         onVisibleChanged: if (visible)
             cancelForget.forceActiveFocus()
 
@@ -88,6 +89,7 @@ Column {
             width: parent.width
             title: root.networkToForget?.name || "Unnamed network"
             actionText: "Cancel"
+
             onClicked: root.networkToForget = null
         }
 
@@ -95,6 +97,7 @@ Column {
             width: parent.width
             title: "Remove all saved profiles?"
             actionText: "Forget"
+
             onClicked: {
                 root.controller.forget(root.networkToForget);
                 root.networkToForget = null;
@@ -106,6 +109,7 @@ Column {
         width: root.width
         visible: root.showPassword
         spacing: Theme.menu.rowSpacing
+
         onVisibleChanged: {
             passwordError.text = "";
             password.clear();
@@ -117,6 +121,7 @@ Column {
             width: root.width
             title: root.passwordNetwork?.name || "Unnamed network"
             actionText: root.controller.pending ? "" : "Back"
+
             onClicked: root.dismissPassword()
         }
 
@@ -134,6 +139,7 @@ Column {
             font.family: Theme.typography.fontFamily
             font.pixelSize: Theme.typography.barFontPixelSize
             padding: Theme.menu.rowPadding
+
             background: Rectangle {
                 color: Theme.colors.barBackground
                 radius: Theme.menu.rowRadius
@@ -143,6 +149,7 @@ Column {
                     return password.activeFocus ? Theme.colors.accent : Theme.colors.menuBorder;
                 }
             }
+
             onTextEdited: passwordError.text = ""
             onAccepted: root.submitPassword()
         }
@@ -162,6 +169,7 @@ Column {
             width: root.width
             title: root.controller.pending ? "Connecting…" : "Connect"
             enabled: password.length > 0 && root.canSubmitPassword
+
             onClicked: root.submitPassword()
         }
     }
@@ -208,6 +216,7 @@ Column {
                         return "Disconnect";
                     return supported ? "Connect" : "Setup required";
                 }
+
                 onClicked: root.controller.choose(network)
             }
 
@@ -216,6 +225,7 @@ Column {
                 visible: root.controller.canForget(networkRow.modelData)
                 title: "Forget"
                 Accessible.name: "Forget " + (networkRow.modelData.name || "unnamed network")
+
                 onClicked: root.networkToForget = networkRow.modelData
             }
         }

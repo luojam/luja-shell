@@ -11,13 +11,18 @@ import "modules/wallpaper"
 
 ShellRoot {
     Settings {}
+
     Wallpaper {}
+
     Connectivity {
         id: connectivityState
     }
+
     Bar {
         connectivity: connectivityState
     }
+
     Menu {}
+
     Notifications {}
 }

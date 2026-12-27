@@ -13,7 +13,6 @@ Item {
     required property Connectivity connectivity
     required property string style
     required property bool expanded
-
     property real expansion: expanded ? 1 : 0
 
     Behavior on expansion {

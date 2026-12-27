@@ -44,18 +44,36 @@ Rectangle {
 
         interval: Math.max(1, root.timeout)
         running: root.visible && root.timeoutEnabled && root.timeout > 0 && !hover.hovered
+
         onTriggered: root.notification?.expire()
     }
 
     Connections {
-        target: root.notification
+        function onSummaryChanged() {
+            root.restartTimeout();
+        }
 
-        function onSummaryChanged() { root.restartTimeout(); }
-        function onBodyChanged() { root.restartTimeout(); }
-        function onImageChanged() { root.restartTimeout(); }
-        function onAppIconChanged() { root.restartTimeout(); }
-        function onActionsChanged() { root.restartTimeout(); }
-        function onHintsChanged() { root.restartTimeout(); }
+        function onBodyChanged() {
+            root.restartTimeout();
+        }
+
+        function onImageChanged() {
+            root.restartTimeout();
+        }
+
+        function onAppIconChanged() {
+            root.restartTimeout();
+        }
+
+        function onActionsChanged() {
+            root.restartTimeout();
+        }
+
+        function onHintsChanged() {
+            root.restartTimeout();
+        }
+
+        target: root.notification
     }
 
     HoverHandler {
@@ -66,6 +84,7 @@ Rectangle {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         cursorShape: Qt.PointingHandCursor
+
         onClicked: event => {
             if (event.button === Qt.LeftButton)
                 root.activate();
@@ -162,9 +181,11 @@ Rectangle {
                     border.color: Theme.colors.menuBorder
 
                     Connections {
-                        target: button.modelData
+                        function onTextChanged() {
+                            root.restartTimeout();
+                        }
 
-                        function onTextChanged() { root.restartTimeout(); }
+                        target: button.modelData
                     }
 
                     Text {
@@ -187,6 +208,7 @@ Rectangle {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
+
                         onClicked: button.modelData.invoke()
                     }
                 }

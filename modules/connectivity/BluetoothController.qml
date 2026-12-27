@@ -40,7 +40,6 @@ Scope {
             return powered ? state.adapter.name : "Powered off";
         }
     }
-
     readonly property var pairedDevices: state.devices.filter(device => device.paired)
     readonly property var nearbyDevices: state.devices.filter(device => !device.paired)
     readonly property bool discovering: state.adapter?.discovering ?? false
@@ -213,6 +212,7 @@ Scope {
         command: ["bluetoothctl", "--agent", "NoInputNoOutput"]
         running: root.powered
         stdinEnabled: true
+
         stdout: SplitParser {
             onRead: line => {
                 if (line.endsWith("Agent registered"))
@@ -226,11 +226,8 @@ Scope {
             values: state.devices
             comparisonMode: ObjectComparison.Identity
         }
-
         delegate: Connections {
             required property BluetoothDevice modelData
-
-            target: modelData
 
             function onStateChanged(): void {
                 if (!modelData.paired)
@@ -254,6 +251,8 @@ Scope {
             function onPairedChanged(): void {
                 state.clearAttempt(modelData);
             }
+
+            target: modelData
         }
     }
 
@@ -262,6 +261,7 @@ Scope {
 
         // BlueZ keeps Quickshell's discovery session across config reloads.
         property BluetoothAdapter adapter: null
+
         onReloaded: if (adapter?.discovering)
             stopRetryTimer.start()
     }
@@ -271,6 +271,7 @@ Scope {
 
         // Allow two seconds for startup, then scan for up to 30 seconds.
         interval: session.adapter?.discovering ? 30000 : 2000
+
         onTriggered: {
             // Quickshell reports power on before BlueZ is ready to start discovery.
             if (state.retryAfterPowerOn && !state.stopRequested && !session.adapter?.discovering)
@@ -285,6 +286,7 @@ Scope {
         id: stopRetryTimer
 
         interval: 1000
+
         onTriggered: {
             if (session.adapter?.discovering)
                 session.adapter.discovering = false;
@@ -292,8 +294,6 @@ Scope {
     }
 
     Connections {
-        target: session.adapter
-
         function onDiscoveringChanged(): void {
             if (!session.adapter?.discovering) {
                 scanTimer.stop();
@@ -306,5 +306,7 @@ Scope {
                 state.retryAfterPowerOn = false;
             }
         }
+
+        target: session.adapter
     }
 }

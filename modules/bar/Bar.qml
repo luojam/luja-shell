@@ -16,6 +16,7 @@ Variants {
 
     PanelWindow {
         id: bar
+
         required property ShellScreen modelData
         property bool expanded: false
 
@@ -31,8 +32,6 @@ Variants {
         }
 
         IpcHandler {
-            target: "bar"
-
             function toggle(): void {
                 bar.expanded = !bar.expanded;
             }
@@ -40,6 +39,8 @@ Variants {
             function toggleStyle(): void {
                 Config.barStyle = Config.barStyle === "pill" ? "notch" : "pill";
             }
+
+            target: "bar"
         }
 
         BarLayout {

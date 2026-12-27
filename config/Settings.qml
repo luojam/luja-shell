@@ -16,12 +16,10 @@ FileView {
         root.text();
         root.initialized = true;
     }
-
     onAdapterUpdated: {
         if (root.initialized)
             root.writeAdapter();
     }
-
     onLoadFailed: error => {
         if (error !== FileViewError.FileNotFound)
             console.warn("Could not load settings:", FileViewError.toString(error));

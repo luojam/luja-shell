@@ -12,12 +12,12 @@ Scope {
     property bool reloading: false
 
     IpcHandler {
-        target: "wallpaper"
-
         function reload(): void {
             root.reloading = true;
             Qt.callLater(() => root.reloading = false);
         }
+
+        target: "wallpaper"
     }
 
     Variants {
@@ -29,10 +29,11 @@ Scope {
             screen: modelData
             color: "#000000"
             exclusionMode: ExclusionMode.Ignore
-            mask: Region {}
             WlrLayershell.namespace: "luja-wallpaper"
             WlrLayershell.layer: WlrLayer.Background
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+            mask: Region {}
 
             anchors {
                 top: true

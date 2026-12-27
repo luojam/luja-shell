@@ -28,6 +28,7 @@ PopupWindow {
     Shortcut {
         sequence: "Escape"
         enabled: root.visible
+
         onActivated: root.visible = false
     }
 
@@ -46,6 +47,7 @@ PopupWindow {
             boundsBehavior: Flickable.StopAtBounds
             contentWidth: width
             contentHeight: loader.height
+
             ScrollBar.vertical: ScrollBar {}
 
             Loader {
@@ -54,6 +56,7 @@ PopupWindow {
                 width: scroll.width
                 active: root.visible
                 sourceComponent: root.pane
+
                 onLoaded: scroll.contentY = 0
             }
         }

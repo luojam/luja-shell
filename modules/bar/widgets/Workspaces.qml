@@ -19,12 +19,12 @@ Rectangle {
     color: Theme.colors.barBackground
 
     Connections {
-        target: Hyprland
-
         function onRawEvent(event: HyprlandEvent): void {
             if (event.name === "activespecial")
                 Hyprland.refreshMonitors();
         }
+
+        target: Hyprland
     }
 
     Row {
@@ -61,7 +61,6 @@ Rectangle {
                         easing.bezierCurve: Theme.animations.workspaceCurve
                     }
                 }
-
                 Behavior on barColor {
                     ColorAnimation {
                         duration: Theme.animations.workspaceDuration

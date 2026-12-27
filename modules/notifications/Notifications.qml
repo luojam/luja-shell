@@ -40,6 +40,7 @@ PanelWindow {
         actionsSupported: true
         bodyMarkupSupported: true
         imageSupported: true
+
         onNotification: notification => notification.tracked = true
     }
 
@@ -50,6 +51,7 @@ PanelWindow {
         contentHeight: stack.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+
         ScrollBar.vertical: ScrollBar {}
 
         Column {
@@ -63,14 +65,11 @@ PanelWindow {
                     values: root.visibleNotifications
                     comparisonMode: ObjectComparison.Identity
                 }
-
                 delegate: NotificationCard {
                     required property Notification modelData
 
                     width: stack.width
-                    timeoutEnabled: height > viewport.height
-                        ? y < viewport.contentY + viewport.height && y + height > viewport.contentY
-                        : y >= viewport.contentY && y + height <= viewport.contentY + viewport.height
+                    timeoutEnabled: height > viewport.height ? y < viewport.contentY + viewport.height && y + height > viewport.contentY : y >= viewport.contentY && y + height <= viewport.contentY + viewport.height
                     notification: modelData
                 }
             }

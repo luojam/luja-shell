@@ -27,45 +27,24 @@ MenuPage {
 
     CalculatorEngine {
         id: engine
+
         active: root.visible
         expression: input.text
     }
 
     Timer {
         id: copiedTimer
+
         interval: 2000
     }
 
     Shortcut {
         sequence: "Ctrl+L"
         enabled: root.visible
+
         onActivated: {
             root.reset();
             root.forceActiveFocus();
-        }
-    }
-
-    component Label: Text {
-        color: Theme.colors.text
-        font.family: Theme.typography.fontFamily
-        font.pointSize: Theme.typography.menuFontPointSize
-        textFormat: Text.PlainText
-        renderType: Theme.typography.textRenderType
-    }
-
-    component Keycap: Rectangle {
-        property alias text: keyLabel.text
-
-        implicitWidth: keyLabel.implicitWidth + 12
-        implicitHeight: keyLabel.implicitHeight + 6
-        radius: 4
-        color: Qt.alpha(Theme.colors.menuBorder, 0.15)
-        border.color: Theme.colors.menuBorder
-
-        Label {
-            id: keyLabel
-            anchors.centerIn: parent
-            font.pointSize: 10
         }
     }
 
@@ -179,6 +158,7 @@ MenuPage {
 
                 Label {
                     id: copyHintLabel
+
                     Layout.preferredWidth: copyHintMetrics.width
                     text: root.copied ? "Copied" : "Copy result"
                     color: Theme.colors.mutedText
@@ -186,6 +166,7 @@ MenuPage {
 
                     TextMetrics {
                         id: copyHintMetrics
+
                         font: copyHintLabel.font
                         text: "Copy result"
                     }
@@ -206,5 +187,29 @@ MenuPage {
                 }
             }
         }
+    }
+
+    component Keycap: Rectangle {
+        property alias text: keyLabel.text
+
+        implicitWidth: keyLabel.implicitWidth + 12
+        implicitHeight: keyLabel.implicitHeight + 6
+        radius: 4
+        color: Qt.alpha(Theme.colors.menuBorder, 0.15)
+        border.color: Theme.colors.menuBorder
+
+        Label {
+            id: keyLabel
+
+            anchors.centerIn: parent
+            font.pointSize: 10
+        }
+    }
+    component Label: Text {
+        color: Theme.colors.text
+        font.family: Theme.typography.fontFamily
+        font.pointSize: Theme.typography.menuFontPointSize
+        textFormat: Text.PlainText
+        renderType: Theme.typography.textRenderType
     }
 }

@@ -65,13 +65,17 @@ Scope {
 
     Timer {
         id: debounce
+
         interval: 180
+
         onTriggered: root.calculate()
     }
 
     Timer {
         id: watchdog
+
         interval: 2000
+
         onTriggered: {
             if (process.revision === root.revision)
                 root.errorMessage = "Calculation took too long. Try a simpler expression.";

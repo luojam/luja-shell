@@ -7,6 +7,7 @@ Scope {
     WifiController {
         id: wifi
     }
+
     BluetoothController {
         id: bluetooth
     }

@@ -71,6 +71,7 @@ Rectangle {
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+
                     onClicked: event => {
                         if (event.button === Qt.RightButton || (event.button === Qt.LeftButton && trayItem.modelData.onlyMenu)) {
                             if (trayItem.modelData.hasMenu)

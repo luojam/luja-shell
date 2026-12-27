@@ -11,6 +11,7 @@ Item {
 
     ClipboardHistory.Preview {
         id: preview
+
         entryId: root.entryId
     }
 

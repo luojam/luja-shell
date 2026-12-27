@@ -27,7 +27,6 @@ Scope {
             return "Blocked by radio switch";
         return powered ? state.device.name : "Powered off";
     }
-
     readonly property var networks: {
         const connected = [];
         const available = [];
@@ -44,7 +43,6 @@ Scope {
     }
     readonly property WifiNetwork connectingNetwork: pending ? state.network : null
     readonly property bool pending: state.tracking && state.phase !== WifiController.StartingTimedOut
-
     readonly property ScanDemand scanDemand: ScanDemand {}
 
     signal passwordRequested(network: WifiNetwork)
@@ -118,7 +116,6 @@ Scope {
             return devices.find(device => device.connected) ?? devices[0] ?? null;
         }
         readonly property WifiDevice activeDevice: Networking.wifiEnabled && Networking.wifiHardwareEnabled ? device : null
-
         property WifiNetwork network: null
         property int phase: WifiController.Idle
         property bool usedPassword: false
@@ -192,6 +189,7 @@ Scope {
     Timer {
         interval: state.phase === WifiController.Finishing ? 250 : 15000
         running: state.tracking && (state.phase === WifiController.Starting || state.phase === WifiController.Finishing)
+
         onTriggered: {
             if (state.phase === WifiController.Finishing) {
                 state.fail("Could not connect.", false);
@@ -203,8 +201,6 @@ Scope {
     }
 
     Connections {
-        target: state.network
-
         function onConnectionFailed(reason): void {
             if (!state.tracking)
                 return;
@@ -222,5 +218,7 @@ Scope {
             else if (state.phase === WifiController.Activating && networkState === ConnectionState.Disconnected)
                 state.phase = WifiController.Finishing;
         }
+
+        target: state.network
     }
 }

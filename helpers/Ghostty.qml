@@ -1,13 +1,11 @@
 pragma Singleton
 
-import QtQml
 import Quickshell
 
-QtObject {
+Singleton {
     function launch(command: var, options: var): void {
         Quickshell.execDetached({
-            command: ["ghostty"]
-                .concat(options?.ghosttyArguments ?? [], ["-e"], command),
+            command: ["ghostty"].concat(options?.ghosttyArguments ?? [], ["-e"], command),
             workingDirectory: options?.workingDirectory ?? ""
         });
     }

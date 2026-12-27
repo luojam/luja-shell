@@ -13,14 +13,6 @@ SearchablePage {
     placeholder: "Search applications…"
     model: launcher.results
     emptyMessage: query.trim() ? "No matching applications" : "No applications found"
-    onAccepted: index => {
-        const entry = launcher.results[index];
-        if (!entry)
-            return;
-
-        root.closeRequested();
-        launcher.launch(entry);
-    }
 
     delegate: Rectangle {
         id: row
@@ -68,12 +60,23 @@ SearchablePage {
 
         MouseArea {
             anchors.fill: parent
+
             onClicked: root.accept(row.index)
         }
     }
 
+    onAccepted: index => {
+        const entry = launcher.results[index];
+        if (!entry)
+            return;
+
+        root.closeRequested();
+        launcher.launch(entry);
+    }
+
     ApplicationLauncher {
         id: launcher
+
         query: root.query
     }
 }

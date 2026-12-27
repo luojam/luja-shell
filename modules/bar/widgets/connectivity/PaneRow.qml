@@ -22,7 +22,6 @@ T.AbstractButton {
         radius: Theme.menu.rowRadius
         color: root.enabled && (root.hovered || root.visualFocus) ? Theme.colors.menuSelection : Theme.colors.transparent
     }
-
     contentItem: RowLayout {
         spacing: Theme.menu.rowPadding
 

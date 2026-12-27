@@ -9,7 +9,6 @@ QtObject {
 
         required property ScanDemand demand
         required property bool active
-
         property ScanDemand held: null
 
         function update(target: ScanDemand): void {

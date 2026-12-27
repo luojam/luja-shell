@@ -31,8 +31,6 @@ Rectangle {
     }
 
     Connections {
-        target: root.audio
-
         function onVolumeChanged() {
             feedbackTimer.restart();
         }
@@ -40,10 +38,13 @@ Rectangle {
         function onMutedChanged() {
             feedbackTimer.restart();
         }
+
+        target: root.audio
     }
 
     Timer {
         id: feedbackTimer
+
         interval: 2000
     }
 
@@ -62,9 +63,6 @@ Rectangle {
             anchors.verticalCenterOffset: height / 2 - baselineOffset - (inkBounds.y + inkBounds.height / 2)
             width: iconMetrics.slotWidth
             horizontalAlignment: Text.AlignLeft
-            transform: Translate {
-                x: -volumeIcon.inkBounds.x
-            }
             text: root.icon
             color: Theme.colors.text
             renderType: Theme.typography.textRenderType
@@ -72,6 +70,10 @@ Rectangle {
             font.styleName: Theme.typography.iconFontStyle
             font.pixelSize: Theme.typography.barIconFontPixelSize
             font.hintingPreference: Theme.typography.fontHintingPreference
+
+            transform: Translate {
+                x: -volumeIcon.inkBounds.x
+            }
         }
 
         Item {
@@ -107,6 +109,7 @@ Rectangle {
 
     FontMetrics {
         id: volumeMetrics
+
         font: volumeText.font
     }
 
@@ -114,6 +117,7 @@ Rectangle {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton
         cursorShape: Qt.PointingHandCursor
+
         onClicked: Ghostty.launch(["wiremix"], {
             ghosttyArguments: ["--gtk-single-instance=false", "--class=local.wiremix"]
         })

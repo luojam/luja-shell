@@ -1,17 +1,14 @@
 pragma Singleton
 
-import QtQml
 import Quickshell
 import Quickshell.Io
 
-QtObject {
+Singleton {
     property alias barStyle: persisted.barStyle
     property string wallpaperPath: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/quickshell/wallpaper"
     readonly property int notificationTimeout: 5000
     readonly property int maxVisibleNotifications: 5
-
     readonly property var preferredScreen: resolvePreferredOutput()
-
     readonly property JsonAdapter persistentOptions: JsonAdapter {
         id: persisted
 

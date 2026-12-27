@@ -54,25 +54,26 @@ PanelWindow {
             required property MenuPage modelData
             required property int index
 
-            target: modelData.target
-
             function toggle(): void {
                 root.toggle(index);
             }
+
+            target: modelData.target
         }
     }
 
     Connections {
-        target: root.visible ? pages.currentPage : null
-
         function onCloseRequested(): void {
             root.visible = false;
         }
+
+        target: root.visible ? pages.currentPage : null
     }
 
     HyprlandFocusGrab {
         windows: [root]
         active: root.visible
+
         onCleared: root.visible = false
     }
 
@@ -80,6 +81,7 @@ PanelWindow {
         sequence: "Escape"
         enabled: root.visible
         context: Qt.WindowShortcut
+
         onActivated: root.visible = false
     }
 
@@ -87,6 +89,7 @@ PanelWindow {
         sequence: "Tab"
         enabled: root.visible
         context: Qt.WindowShortcut
+
         onActivated: root.cycleTab(1)
     }
 
@@ -94,6 +97,7 @@ PanelWindow {
         sequence: "Shift+Tab"
         enabled: root.visible
         context: Qt.WindowShortcut
+
         onActivated: root.cycleTab(-1)
     }
 
@@ -110,7 +114,6 @@ PanelWindow {
 
             Row {
                 objectName: "menuTabs"
-
                 Layout.alignment: Qt.AlignHCenter
                 spacing: Theme.menu.tabDotSpacing
 

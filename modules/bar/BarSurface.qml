@@ -16,20 +16,7 @@ Item {
     property real radius: 0
     property real shoulderRadius: 0
     property color color: "black"
-
     readonly property real maskPadding: notched ? shoulderRadius : 0
-
-    component Pill: Rectangle {
-        required property rect bounds
-
-        x: bounds.x
-        y: bounds.y
-        width: bounds.width
-        height: bounds.height
-        radius: root.radius
-        color: Qt.alpha(root.color, 1)
-        visible: width > 0
-    }
 
     data: [
         Component {
@@ -44,6 +31,7 @@ Item {
 
                         delegate: Pill {
                             required property rect modelData
+
                             bounds: modelData
                         }
                     }
@@ -87,36 +75,43 @@ Item {
                             x: expandedShape.width - expandedShape.topInset
                             y: 0
                         }
+
                         PathQuad {
                             controlX: expandedShape.width
                             controlY: 0
                             x: expandedShape.width
                             y: expandedShape.topDepth
                         }
+
                         PathLine {
                             x: expandedShape.width
                             y: expandedShape.height - expandedShape.cornerRadius
                         }
+
                         PathArc {
                             x: expandedShape.width - expandedShape.cornerRadius
                             y: expandedShape.height
                             radiusX: expandedShape.cornerRadius
                             radiusY: expandedShape.cornerRadius
                         }
+
                         PathLine {
                             x: expandedShape.cornerRadius
                             y: expandedShape.height
                         }
+
                         PathArc {
                             x: 0
                             y: expandedShape.height - expandedShape.cornerRadius
                             radiusX: expandedShape.cornerRadius
                             radiusY: expandedShape.cornerRadius
                         }
+
                         PathLine {
                             x: 0
                             y: expandedShape.topDepth
                         }
+
                         PathQuad {
                             controlX: 0
                             controlY: 0
@@ -151,6 +146,7 @@ Item {
             width: mask.width
             height: mask.height
             layer.enabled: true
+
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: mask
@@ -167,4 +163,16 @@ Item {
             }
         }
     ]
+
+    component Pill: Rectangle {
+        required property rect bounds
+
+        x: bounds.x
+        y: bounds.y
+        width: bounds.width
+        height: bounds.height
+        radius: root.radius
+        color: Qt.alpha(root.color, 1)
+        visible: width > 0
+    }
 }

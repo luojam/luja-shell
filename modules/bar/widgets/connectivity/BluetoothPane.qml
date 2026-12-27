@@ -10,7 +10,6 @@ Column {
     id: root
 
     required property BluetoothController controller
-
     property bool forgetMode: false
     property BluetoothDevice confirmForget: null
 
@@ -19,12 +18,12 @@ Column {
     onForgetModeChanged: confirmForget = null
 
     Connections {
-        target: root.controller
-
         function onPoweredChanged(): void {
             if (!root.controller.powered)
                 root.forgetMode = false;
         }
+
+        target: root.controller
     }
 
     PaneRow {
@@ -37,6 +36,7 @@ Column {
                 return "";
             return root.controller.powered ? "Turn off" : "Turn on";
         }
+
         onClicked: root.controller.togglePower()
     }
 
@@ -49,6 +49,7 @@ Column {
                 return "";
             return root.forgetMode ? "Cancel" : "Forget…";
         }
+
         onClicked: root.forgetMode = !root.forgetMode
     }
 
@@ -66,6 +67,7 @@ Column {
             values: root.controller.pairedDevices
             comparisonMode: ObjectComparison.Identity
         }
+
         onCountChanged: if (count === 0)
             root.forgetMode = false
 
@@ -111,6 +113,7 @@ Column {
                     return "Forget…";
                 return modelData.connected ? "Disconnect" : "Connect";
             }
+
             onClicked: {
                 if (root.forgetMode) {
                     if (confirming) {
@@ -139,6 +142,7 @@ Column {
                 return root.controller.scanStarting ? "Cancel" : "Stop";
             return root.controller.canStartScan ? "Scan" : "";
         }
+
         onClicked: root.controller.canStopScan ? root.controller.stopScan() : root.controller.startScan()
     }
 
@@ -183,6 +187,7 @@ Column {
                     return "";
                 return status === BluetoothController.Pairing ? "Cancel" : "Pair";
             }
+
             onClicked: root.controller.togglePairing(modelData)
         }
     }
