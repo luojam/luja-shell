@@ -61,15 +61,7 @@ Supports image previews and does not store passwords flagged with `x-kde-passwor
 
 ## Configuration
 
-Settings file at `${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/settings.json`. Currently available settings listed below:
-
-- barStyle: "notch" (default) or "pill"
-
-> [!NOTE]
-> Additional configuration requires source edits for now. More settings will be added as the project develops.
-
-- [config/Config.qml](config/Config.qml)
-- [config/Theme.qml](config/Theme.qml)
+Settings live in `${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/settings.json`. See the [settings guide](docs/settings.md) for options and examples.
 
 ### Wallpaper
 

@@ -40,8 +40,7 @@ PanelWindow {
         }
 
         if (!visible) {
-            const monitorName = Hyprland.focusedMonitor?.name ?? Config.preferredOutput;
-            screen = Config.screenForOutput(monitorName);
+            screen = Config.screenForOutput(Hyprland.focusedMonitor?.name ?? "") ?? Config.preferredScreen;
             for (const page of pages.children)
                 (page as MenuPage).reset();
         }
