@@ -6,13 +6,14 @@ import Quickshell.Io
 import Quickshell.Wayland
 import "../../config"
 import "../connectivity"
+import "../screens"
 
 Variants {
     id: root
 
     required property Connectivity connectivity
 
-    model: Config.preferredScreen ? [Config.preferredScreen] : []
+    model: Screens.primary ? [Screens.primary] : []
 
     PanelWindow {
         id: bar

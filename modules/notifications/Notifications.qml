@@ -6,13 +6,14 @@ import Quickshell
 import Quickshell.Services.Notifications
 import Quickshell.Wayland
 import "../../config"
+import "../screens"
 
 PanelWindow {
     id: root
 
     readonly property var visibleNotifications: server.trackedNotifications.values.slice(0, Math.max(0, Config.maxVisibleNotifications))
 
-    screen: Config.preferredScreen
+    screen: Screens.primary
     visible: visibleNotifications.length > 0
     implicitWidth: Theme.notifications.width
     implicitHeight: Math.min(stack.implicitHeight, Math.max(1, (screen?.height ?? 0) - Theme.bar.height - Theme.notifications.margin * 2))

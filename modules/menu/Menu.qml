@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import "../../config"
+import "../screens"
 import "applications"
 import "calculator"
 import "clipboard"
@@ -31,7 +32,7 @@ PanelWindow {
         }
 
         if (!visible) {
-            screen = Config.screenForOutput(Hyprland.focusedMonitor?.name ?? "") ?? Config.preferredScreen;
+            screen = Screens.focused;
             for (const page of pages.children)
                 (page as MenuPage).reset();
         }
