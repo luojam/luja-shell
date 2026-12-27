@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Services.UPower
-import "../../../config"
-import "../style"
+import qs.config
+import qs.modules.bar.style
 
 Row {
     id: root

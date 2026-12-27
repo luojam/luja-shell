@@ -1,8 +1,8 @@
 import QtQuick
 import Quickshell.Services.Pipewire
-import "../../../helpers"
-import "../../../config"
-import "../style"
+import qs.config
+import qs.helpers
+import qs.modules.bar.style
 
 Rectangle {
     id: root

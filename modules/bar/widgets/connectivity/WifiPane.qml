@@ -5,8 +5,8 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Networking
-import "../../../../config"
-import "../../../connectivity"
+import qs.config
+import qs.modules.connectivity
 
 Column {
     id: root

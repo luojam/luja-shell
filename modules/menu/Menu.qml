@@ -6,11 +6,11 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
-import "../../config"
-import "../screens"
-import "applications"
-import "calculator"
-import "clipboard"
+import qs.config
+import qs.modules.menu.applications
+import qs.modules.menu.calculator
+import qs.modules.menu.clipboard
+import qs.modules.screens
 
 PanelWindow {
     id: root

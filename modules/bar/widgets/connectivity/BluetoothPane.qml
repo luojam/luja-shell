@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
-import "../../../../config"
-import "../../../connectivity"
+import qs.config
+import qs.modules.connectivity
 
 Column {
     id: root

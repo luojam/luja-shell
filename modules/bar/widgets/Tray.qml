@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Services.SystemTray
-import "../../../config"
+import qs.config
 
 Rectangle {
     id: root

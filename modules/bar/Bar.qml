@@ -4,9 +4,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import "../../config"
-import "../connectivity"
-import "../screens"
+import qs.config
+import qs.modules.connectivity
+import qs.modules.screens
 
 Variants {
     id: root

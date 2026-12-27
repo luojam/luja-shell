@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import "../../../config"
-import ".."
+import qs.config
+import qs.modules.menu
 
 MenuPage {
     id: root

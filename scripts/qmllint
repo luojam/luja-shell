@@ -5,6 +5,7 @@ import argparse
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -86,6 +87,32 @@ def correct_metadata(qs, fixes):
             path.write_text(text)
 
 
+def stage_shell(shell, files):
+    # Keep implicit sibling imports and qs.* imports in the same tree. Symlinks
+    # resolve back to the source directory, where there are no qmldir files.
+    shell.mkdir()
+    shutil.copyfile(ROOT / ".qmllint.ini", shell / ".qmllint.ini")
+    modules = {}
+    singleton_dirs = set()
+    for path in files:
+        target = shell / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        source = (ROOT / path).read_text()
+        target.write_text(source)
+        if not path.name[0].isupper():
+            continue
+        entry = f"{path.stem} 1.0 {path.name}"
+        if any(line.strip() == "pragma Singleton" for line in source.splitlines()):
+            entry = "singleton " + entry
+            singleton_dirs.add(target.parent / "qmldir")
+        modules.setdefault(path.parent, []).append(entry)
+
+    for directory, entries in modules.items():
+        uri = ".".join(("qs", *directory.parts))
+        (shell / directory / "qmldir").write_text(f"module {uri}\n" + "\n".join(entries) + "\n")
+    return sorted(singleton_dirs)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -97,17 +124,19 @@ def main():
     args = parser.parse_args()
 
     files = sorted(path.relative_to(ROOT) for path in ROOT.rglob("*.qml") if path.is_file())
-    command = [
-        QT / "bin/qmllint", "-W", "0", "--bare",
-        "-i", "config/qmldir", "-i", "helpers/qmldir", "-i", "modules/screens/qmldir",
-    ]
     with tempfile.TemporaryDirectory(prefix="luja-qmllint-") as temp:
+        shell = Path(temp) / "qs"
+        command = [QT / "bin/qmllint", "-W", "0", "--bare", "-I", temp, "-I", QT / "qml"]
+        for qmldir in stage_shell(shell, files):
+            command.extend(["-i", qmldir])
         if not args.unpatched:
             qs = shutil.copytree(QT / "qml/Quickshell", Path(temp) / "Quickshell")
             correct_metadata(qs, set(FIXES) - set(args.without))
-            command.extend(["-I", temp])
-        command.extend(["-I", QT / "qml", "--", *files])
-        return subprocess.run(command, cwd=ROOT, check=False).returncode
+        # Use matching absolute paths for -i and the QML files, even for root singletons.
+        command.extend(["--", *(shell / path for path in files)])
+        result = subprocess.run(command, cwd=shell, stderr=subprocess.PIPE, text=True, check=False)
+        sys.stderr.write(result.stderr.replace(f"{shell}/", ""))
+        return result.returncode
 
 
 if __name__ == "__main__":

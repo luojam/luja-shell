@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
-import "../../../config"
-import "../style"
+import qs.config
+import qs.modules.bar.style
 
 Rectangle {
     id: root

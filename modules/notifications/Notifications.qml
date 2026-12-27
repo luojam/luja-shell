@@ -5,8 +5,8 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Services.Notifications
 import Quickshell.Wayland
-import "../../config"
-import "../screens"
+import qs.config
+import qs.modules.screens
 
 PanelWindow {
     id: root

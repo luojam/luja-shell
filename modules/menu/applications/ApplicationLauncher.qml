@@ -1,6 +1,6 @@
 import QtQml
 import Quickshell
-import "../../../helpers"
+import qs.helpers
 
 QtObject {
     property string query: ""

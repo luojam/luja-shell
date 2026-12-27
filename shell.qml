@@ -2,12 +2,12 @@
 //@ pragma DefaultEnv QT_QPA_PLATFORMTHEME = gtk3
 
 import Quickshell
-import "config"
-import "modules/bar"
-import "modules/connectivity"
-import "modules/menu"
-import "modules/notifications"
-import "modules/wallpaper"
+import qs.config
+import qs.modules.bar
+import qs.modules.connectivity
+import qs.modules.menu
+import qs.modules.notifications
+import qs.modules.wallpaper
 
 ShellRoot {
     Settings {}

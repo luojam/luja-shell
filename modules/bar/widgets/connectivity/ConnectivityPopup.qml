@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Quickshell
-import "../../../../config"
+import qs.config
 
 PopupWindow {
     id: root

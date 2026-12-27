@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import "../../config"
-import "../connectivity"
-import "widgets"
+import qs.config
+import qs.modules.bar.widgets
+import qs.modules.connectivity
 
 Item {
     id: root

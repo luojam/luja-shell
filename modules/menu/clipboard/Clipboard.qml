@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import "../../../config"
-import ".."
+import qs.config
+import qs.modules.menu
 
 SearchablePage {
     id: root

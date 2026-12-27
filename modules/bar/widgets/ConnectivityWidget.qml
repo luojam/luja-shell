@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Templates as T
-import "../../../config"
-import "../../connectivity"
-import "connectivity"
+import qs.config
+import qs.modules.bar.widgets.connectivity
+import qs.modules.connectivity
 
 Row {
     id: root
