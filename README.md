@@ -16,6 +16,7 @@ sudo pacman -Syu --needed \
     quickshell \
     networkmanager \
     bluez \
+    bluez-utils \
     pipewire-audio \
     wireplumber \
     wiremix \
@@ -93,7 +94,3 @@ quickshell ipc --config luja-shell call calculator toggle           # Calculator
 quickshell ipc --config luja-shell call bar toggle                  # Expand/collapse top bar
 quickshell ipc --config luja-shell call bar toggleStyle             # Switch notch/pill style
 ```
-
-## Troubleshooting
-
-If Bluetooth pairing fails, try [registering a default BlueZ pairing agent](https://github.com/bluez/bluez/blob/master/doc/bluetoothctl.rst#agent).

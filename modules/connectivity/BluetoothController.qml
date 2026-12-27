@@ -4,6 +4,7 @@ import QtQml
 import QtQml.Models
 import Quickshell
 import Quickshell.Bluetooth
+import Quickshell.Io
 
 Scope {
     id: root
@@ -202,6 +203,20 @@ Scope {
                 scanTimer.stop();
                 stopRetryTimer.start();
                 session.adapter.discovering = false;
+            }
+        }
+    }
+
+    Process {
+        id: agent
+
+        command: ["bluetoothctl", "--agent", "NoInputNoOutput"]
+        running: root.powered
+        stdinEnabled: true
+        stdout: SplitParser {
+            onRead: line => {
+                if (line.endsWith("Agent registered"))
+                    agent.write("default-agent\n");
             }
         }
     }
