@@ -11,8 +11,6 @@ SearchablePage {
     property var savedSelection: null
     readonly property var selectedEntry: filteredEntries[currentIndex]
 
-    onReset: savedSelection = null
-
     function filterEntries(): var {
         const term = query.trim().toLowerCase();
         if (!term)
@@ -35,14 +33,6 @@ SearchablePage {
         select(index >= 0 ? index : selection.index);
     }
 
-    ClipboardHistory {
-        id: history
-
-        active: root.visible
-        onEntriesChanged: root.updateEntries()
-        onCopied: root.closeRequested()
-    }
-
     searchObjectName: "clipboardSearch"
     resultsObjectName: "clipboardEntries"
     placeholder: "Search clipboard history…"
@@ -56,6 +46,7 @@ SearchablePage {
             return "No matching clipboard entries";
         return "Clipboard history is empty";
     }
+    onReset: savedSelection = null
     onQueryChanged: {
         root.savedSelection = null;
         root.filteredEntries = root.filterEntries();
@@ -160,5 +151,13 @@ SearchablePage {
             anchors.fill: parent
             onClicked: root.accept(row.index)
         }
+    }
+
+    ClipboardHistory {
+        id: history
+
+        active: root.visible
+        onEntriesChanged: root.updateEntries()
+        onCopied: root.closeRequested()
     }
 }

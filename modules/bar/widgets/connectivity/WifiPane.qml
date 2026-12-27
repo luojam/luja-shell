@@ -20,13 +20,6 @@ Column {
     readonly property bool showNetworks: !showPassword && !confirmingForget
     readonly property bool canSubmitPassword: controller.canSubmitPassword(passwordNetwork)
 
-    spacing: Theme.menu.rowSpacing
-
-    onConfirmingForgetChanged: if (!confirmingForget)
-        networkToForget = null
-    onShowPasswordChanged: if (!showPassword)
-        dismissPassword()
-
     function dismissPassword(): void {
         passwordNetwork = null;
     }
@@ -39,6 +32,13 @@ Column {
         if (!passwordError.text)
             password.clear();
     }
+
+    spacing: Theme.menu.rowSpacing
+
+    onConfirmingForgetChanged: if (!confirmingForget)
+        networkToForget = null
+    onShowPasswordChanged: if (!showPassword)
+        dismissPassword()
 
     Connections {
         target: root.controller

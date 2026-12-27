@@ -21,11 +21,6 @@ MenuPage {
     signal accepted(int index)
     signal searchKeyPressed(var event)
 
-    onReset: {
-        query = "";
-        results.resetSelection();
-    }
-
     function select(index: int): void {
         if (results.count === 0)
             return;
@@ -40,6 +35,11 @@ MenuPage {
 
         results.currentIndex = index;
         accepted(index);
+    }
+
+    onReset: {
+        query = "";
+        results.resetSelection();
     }
 
     ColumnLayout {
@@ -113,17 +113,6 @@ MenuPage {
             ListView {
                 id: results
 
-                anchors.fill: parent
-                visible: root.errorMessage === ""
-                spacing: Theme.menu.rowSpacing
-                clip: true
-                keyNavigationEnabled: false
-                keyNavigationWraps: false
-                boundsBehavior: Flickable.StopAtBounds
-                highlightMoveDuration: Theme.animations.menuHighlightDuration
-
-                onModelChanged: resetSelection()
-
                 function resetSelection(): void {
                     currentIndex = count > 0 ? 0 : -1;
                     positionViewAtBeginning();
@@ -146,6 +135,17 @@ MenuPage {
                     currentIndex = target;
                     positionViewAtIndex(currentIndex, ListView.Beginning);
                 }
+
+                anchors.fill: parent
+                visible: root.errorMessage === ""
+                spacing: Theme.menu.rowSpacing
+                clip: true
+                keyNavigationEnabled: false
+                keyNavigationWraps: false
+                boundsBehavior: Flickable.StopAtBounds
+                highlightMoveDuration: Theme.animations.menuHighlightDuration
+
+                onModelChanged: resetSelection()
             }
 
             Text {

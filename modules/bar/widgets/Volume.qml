@@ -99,9 +99,10 @@ Rectangle {
 
     FontMetrics {
         id: iconMetrics
-        font: volumeIcon.font
 
         readonly property real slotWidth: Math.ceil(Math.max(tightBoundingRect("\u{f057f}").width, tightBoundingRect("\u{f0580}").width, tightBoundingRect("\u{f057e}").width, tightBoundingRect("\u{f0581}").width))
+
+        font: volumeIcon.font
     }
 
     FontMetrics {

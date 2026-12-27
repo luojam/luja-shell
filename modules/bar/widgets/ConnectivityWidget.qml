@@ -36,11 +36,6 @@ Row {
         implicitHeight: Theme.bar.widgetHeight
         Accessible.name: text
 
-        HoverHandler {
-            enabled: button.enabled
-            cursorShape: Qt.PointingHandCursor
-        }
-
         background: Rectangle {
             radius: Theme.bar.widgetRadius
             color: button.visualFocus ? Theme.colors.menuSelection : Theme.colors.transparent
@@ -69,6 +64,11 @@ Row {
                 id: iconMetrics
                 font: icon.font
             }
+        }
+
+        HoverHandler {
+            enabled: button.enabled
+            cursorShape: Qt.PointingHandCursor
         }
     }
 

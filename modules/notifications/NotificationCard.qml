@@ -20,12 +20,6 @@ Rectangle {
     }
     readonly property var buttons: actions.filter(action => action.identifier !== "default")
 
-    implicitHeight: content.implicitHeight + Theme.notifications.padding * 2
-    radius: Theme.notifications.radius
-    color: Theme.colors.menuBackground
-    border.width: Theme.notifications.borderWidth
-    border.color: critical ? Theme.colors.critical : Theme.colors.menuBorder
-
     function activate(): void {
         const action = actions.find(action => action.identifier === "default");
         if (action)
@@ -38,6 +32,12 @@ Rectangle {
         if (expiry.running)
             expiry.restart();
     }
+
+    implicitHeight: content.implicitHeight + Theme.notifications.padding * 2
+    radius: Theme.notifications.radius
+    color: Theme.colors.menuBackground
+    border.width: Theme.notifications.borderWidth
+    border.color: critical ? Theme.colors.critical : Theme.colors.menuBorder
 
     Timer {
         id: expiry

@@ -15,8 +15,6 @@ Scope {
         Finishing
     }
 
-    signal passwordRequested(network: WifiNetwork)
-
     readonly property bool canTogglePower: state.device !== null && Networking.wifiHardwareEnabled
     readonly property bool powered: state.activeDevice !== null
     readonly property bool connected: state.activeDevice?.connected ?? false
@@ -48,6 +46,8 @@ Scope {
     readonly property bool pending: state.tracking && state.phase !== WifiController.StartingTimedOut
 
     readonly property ScanDemand scanDemand: ScanDemand {}
+
+    signal passwordRequested(network: WifiNetwork)
 
     function togglePower(): void {
         if (canTogglePower)
@@ -124,12 +124,6 @@ Scope {
         property bool usedPassword: false
         readonly property bool tracking: network !== null && phase !== WifiController.Idle
 
-        onActiveDeviceChanged: network = null
-        onNetworkChanged: {
-            phase = WifiController.Idle;
-            usedPassword = false;
-        }
-
         function isActiveNetwork(network: WifiNetwork): bool {
             return activeDevice !== null && network !== null && network.device === activeDevice;
         }
@@ -179,6 +173,12 @@ Scope {
             network = null;
             if (retryPassword)
                 root.passwordRequested(failedNetwork);
+        }
+
+        onActiveDeviceChanged: network = null
+        onNetworkChanged: {
+            phase = WifiController.Idle;
+            usedPassword = false;
         }
     }
 

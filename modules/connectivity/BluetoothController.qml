@@ -158,12 +158,6 @@ Scope {
         property bool autoStartPending: false
         property bool retryAfterPowerOn: false
 
-        onAdapterChanged: Qt.callLater(syncDiscovery)
-        onDevicesChanged: {
-            if (attempts.size)
-                attempts = new Map([...attempts].filter(([device]) => devices.includes(device)));
-        }
-
         function hasDevice(device: BluetoothDevice): bool {
             return root.powered && device !== null && device.adapter === adapter;
         }
@@ -204,6 +198,12 @@ Scope {
                 stopRetryTimer.start();
                 session.adapter.discovering = false;
             }
+        }
+
+        onAdapterChanged: Qt.callLater(syncDiscovery)
+        onDevicesChanged: {
+            if (attempts.size)
+                attempts = new Map([...attempts].filter(([device]) => devices.includes(device)));
         }
     }
 

@@ -16,6 +16,8 @@ Column {
 
     spacing: Theme.menu.rowSpacing
 
+    onForgetModeChanged: confirmForget = null
+
     Connections {
         target: root.controller
 
@@ -24,8 +26,6 @@ Column {
                 root.forgetMode = false;
         }
     }
-
-    onForgetModeChanged: confirmForget = null
 
     PaneRow {
         width: root.width

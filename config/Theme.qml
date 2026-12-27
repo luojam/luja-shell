@@ -5,6 +5,12 @@ import Quickshell
 
 Singleton {
     property alias colors: colors
+    property alias typography: typography
+    property alias bar: bar
+    property alias workspaces: workspaces
+    property alias menu: menu
+    property alias notifications: notifications
+    property alias animations: animations
 
     QtObject {
         id: colors
@@ -29,8 +35,6 @@ Singleton {
         readonly property color tooltipBorder: systemPalette.dark
     }
 
-    property alias typography: typography
-
     QtObject {
         id: typography
 
@@ -49,8 +53,6 @@ Singleton {
             })
     }
 
-    property alias bar: bar
-
     QtObject {
         id: bar
 
@@ -65,8 +67,6 @@ Singleton {
         readonly property int trayIconSize: 16
     }
 
-    property alias workspaces: workspaces
-
     QtObject {
         id: workspaces
 
@@ -77,8 +77,6 @@ Singleton {
         readonly property int inactiveWidth: 6
         readonly property int indicatorRadius: 4
     }
-
-    property alias menu: menu
 
     QtObject {
         id: menu
@@ -101,8 +99,6 @@ Singleton {
         readonly property int iconSize: 28
     }
 
-    property alias notifications: notifications
-
     QtObject {
         id: notifications
 
@@ -114,8 +110,6 @@ Singleton {
         readonly property int spacing: 6
         readonly property int iconSize: 48
     }
-
-    property alias animations: animations
 
     QtObject {
         id: animations

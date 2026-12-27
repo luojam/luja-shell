@@ -40,12 +40,6 @@ Rectangle {
 
                 required property HyprlandWorkspace modelData
                 readonly property bool occupied: modelData.toplevels.values.length > 0
-
-                width: Theme.workspaces.slotSize
-                height: Theme.workspaces.slotSize
-                visible: root.monitor !== null && modelData.monitor === root.monitor && !modelData.name.startsWith("special:")
-                preferredRendererType: Shape.CurveRenderer
-
                 property real barWidth: modelData.active && !root.specialWorkspaceActive ? Theme.workspaces.activeWidth : Theme.workspaces.inactiveWidth
                 property color barColor: {
                     if (modelData.active)
@@ -55,18 +49,10 @@ Rectangle {
                     return occupied ? Theme.colors.workspaceOccupied : Theme.colors.workspaceEmpty;
                 }
 
-                ShapePath {
-                    strokeWidth: -1
-                    fillColor: indicator.barColor
-
-                    PathRectangle {
-                        x: (indicator.width - width) / 2
-                        y: (indicator.height - height) / 2
-                        width: indicator.barWidth
-                        height: Theme.workspaces.activeHeight
-                        radius: Theme.workspaces.indicatorRadius
-                    }
-                }
+                width: Theme.workspaces.slotSize
+                height: Theme.workspaces.slotSize
+                visible: root.monitor !== null && modelData.monitor === root.monitor && !modelData.name.startsWith("special:")
+                preferredRendererType: Shape.CurveRenderer
 
                 Behavior on barWidth {
                     NumberAnimation {
@@ -81,6 +67,19 @@ Rectangle {
                         duration: Theme.animations.workspaceDuration
                         easing.type: Theme.animations.workspaceEasing
                         easing.bezierCurve: Theme.animations.workspaceCurve
+                    }
+                }
+
+                ShapePath {
+                    strokeWidth: -1
+                    fillColor: indicator.barColor
+
+                    PathRectangle {
+                        x: (indicator.width - width) / 2
+                        y: (indicator.height - height) / 2
+                        width: indicator.barWidth
+                        height: Theme.workspaces.activeHeight
+                        radius: Theme.workspaces.indicatorRadius
                     }
                 }
             }

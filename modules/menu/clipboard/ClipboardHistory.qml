@@ -13,15 +13,6 @@ Scope {
 
     signal copied
 
-    onActiveChanged: {
-        if (active) {
-            request.reload();
-        } else {
-            lookup.active = false;
-            request.entries = [];
-        }
-    }
-
     function copy(entry: var): void {
         request.perform("copy", entry);
     }
@@ -37,6 +28,15 @@ Scope {
 
     function clear(): void {
         request.perform("clear", null);
+    }
+
+    onActiveChanged: {
+        if (active) {
+            request.reload();
+        } else {
+            lookup.active = false;
+            request.entries = [];
+        }
     }
 
     component HistoryProcess: Process {

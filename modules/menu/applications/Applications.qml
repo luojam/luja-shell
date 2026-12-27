@@ -8,11 +8,6 @@ import ".."
 SearchablePage {
     id: root
 
-    ApplicationLauncher {
-        id: launcher
-        query: root.query
-    }
-
     searchObjectName: "applicationSearch"
     resultsObjectName: "applications"
     placeholder: "Search applications…"
@@ -75,5 +70,10 @@ SearchablePage {
             anchors.fill: parent
             onClicked: root.accept(row.index)
         }
+    }
+
+    ApplicationLauncher {
+        id: launcher
+        query: root.query
     }
 }

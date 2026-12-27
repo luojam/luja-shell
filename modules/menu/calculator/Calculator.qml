@@ -11,11 +11,6 @@ MenuPage {
 
     readonly property bool copied: copiedTimer.running
 
-    onReset: {
-        input.clear();
-        copiedTimer.stop();
-    }
-
     function copyResult(): void {
         if (!engine.result)
             return;
@@ -24,6 +19,10 @@ MenuPage {
         copiedTimer.restart();
     }
 
+    onReset: {
+        input.clear();
+        copiedTimer.stop();
+    }
     onVisibleChanged: copiedTimer.stop()
 
     CalculatorEngine {

@@ -14,15 +14,6 @@ import "clipboard"
 PanelWindow {
     id: root
 
-    visible: false
-    implicitWidth: Theme.menu.width
-    implicitHeight: Theme.menu.height
-    color: Theme.colors.transparent
-    exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "luja-menu"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
-
     function selectTab(index: int): void {
         pages.currentIndex = index;
         visible = true;
@@ -46,6 +37,15 @@ PanelWindow {
         }
         selectTab(index);
     }
+
+    visible: false
+    implicitWidth: Theme.menu.width
+    implicitHeight: Theme.menu.height
+    color: Theme.colors.transparent
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.namespace: "luja-menu"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
     Instantiator {
         model: pages.children

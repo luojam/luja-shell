@@ -13,13 +13,6 @@ Scope {
     property bool approximate: false
     property int revision: 0
 
-    onExpressionChanged: refresh()
-    onActiveChanged: {
-        refresh();
-        if (!active && process.running)
-            process.signal(9);
-    }
-
     function refresh(): void {
         revision++;
         result = "";
@@ -61,6 +54,13 @@ Scope {
         // Keep diagnostics: qalc's terse mode silently drops invalid operators.
         process.exec(["env", "LC_ALL=C", "qalc", "--defaults", "--nocurrencies", "--time", "1000", "--set", "color 0", "--set", "unicode off", "--set", "approximation approximate", "--set", "fractions off", "--", expression.trim()]);
         watchdog.restart();
+    }
+
+    onExpressionChanged: refresh()
+    onActiveChanged: {
+        refresh();
+        if (!active && process.running)
+            process.signal(9);
     }
 
     Timer {
