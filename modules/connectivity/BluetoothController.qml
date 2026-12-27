@@ -26,20 +26,7 @@ Scope {
     readonly property bool powered: state.adapter?.state === BluetoothAdapterState.Enabled || (state.adapter?.state === BluetoothAdapterState.Disabled && state.adapter.enabled)
     readonly property bool canTogglePower: powered || state.adapter?.state === BluetoothAdapterState.Disabled
     readonly property bool connected: state.devices.some(device => device.connected)
-    readonly property string powerDetail: {
-        if (!state.adapter)
-            return "No Bluetooth adapter";
-        switch (state.adapter.state) {
-        case BluetoothAdapterState.Blocked:
-            return "Blocked by radio switch";
-        case BluetoothAdapterState.Enabling:
-            return "Turning on…";
-        case BluetoothAdapterState.Disabling:
-            return "Turning off…";
-        default:
-            return powered ? state.adapter.name : "Powered off";
-        }
-    }
+    readonly property string powerDetail: resolvePowerDetail()
     readonly property var pairedDevices: state.devices.filter(device => device.paired)
     readonly property var nearbyDevices: state.devices.filter(device => !device.paired)
     readonly property bool discovering: state.adapter?.discovering ?? false
@@ -52,6 +39,21 @@ Scope {
                 Qt.callLater(state.syncDiscovery);
             else
                 root.stopScan();
+        }
+    }
+
+    function resolvePowerDetail(): string {
+        if (!state.adapter)
+            return "No Bluetooth adapter";
+        switch (state.adapter.state) {
+        case BluetoothAdapterState.Blocked:
+            return "Blocked by radio switch";
+        case BluetoothAdapterState.Enabling:
+            return "Turning on…";
+        case BluetoothAdapterState.Disabling:
+            return "Turning off…";
+        default:
+            return powered ? state.adapter.name : "Powered off";
         }
     }
 

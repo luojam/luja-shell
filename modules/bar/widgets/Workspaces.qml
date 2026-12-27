@@ -41,7 +41,9 @@ Rectangle {
                 required property HyprlandWorkspace modelData
                 readonly property bool occupied: modelData.toplevels.values.length > 0
                 property real barWidth: modelData.active && !root.specialWorkspaceActive ? Theme.workspaces.activeWidth : Theme.workspaces.inactiveWidth
-                property color barColor: {
+                property color barColor: resolveBarColor()
+
+                function resolveBarColor(): color {
                     if (modelData.active)
                         return Theme.colors.workspaceSelected;
                     if (modelData.urgent)

@@ -197,17 +197,15 @@ Column {
                 readonly property bool supported: root.controller.supportsConnection(network)
                 readonly property bool waiting: root.controller.connectingNetwork === network
 
-                Layout.fillWidth: true
-                enabled: root.controller.canChoose(network)
-                title: network.name || "Unnamed network"
-                detail: {
+                function resolveNetworkDetail(): string {
                     if (unseen)
                         return "Saved · Not seen in scan";
                     const strength = Math.round(network.signalStrength * 100);
                     const security = WifiSecurityType.toString(network.security);
                     return strength + "% · " + security + (network.known ? " · Saved" : "");
                 }
-                actionText: {
+
+                function resolveActionText(): string {
                     if (waiting)
                         return "Connecting…";
                     if (network.stateChanging)
@@ -216,6 +214,12 @@ Column {
                         return "Disconnect";
                     return supported ? "Connect" : "Setup required";
                 }
+
+                Layout.fillWidth: true
+                enabled: root.controller.canChoose(network)
+                title: network.name || "Unnamed network"
+                detail: resolveNetworkDetail()
+                actionText: resolveActionText()
 
                 onClicked: root.controller.choose(network)
             }

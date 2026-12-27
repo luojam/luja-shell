@@ -13,7 +13,9 @@ Rectangle {
     readonly property bool recentlyChanged: feedbackTimer.running
     readonly property bool muted: audio?.muted ?? false
     property real detailProgress: 1
-    readonly property string icon: {
+    readonly property string icon: resolveIcon()
+
+    function resolveIcon(): string {
         if (!audio || audio.muted)
             return "\u{f0581}";
         if (percentage === 0)
@@ -102,7 +104,15 @@ Rectangle {
     FontMetrics {
         id: iconMetrics
 
-        readonly property real slotWidth: Math.ceil(Math.max(tightBoundingRect("\u{f057f}").width, tightBoundingRect("\u{f0580}").width, tightBoundingRect("\u{f057e}").width, tightBoundingRect("\u{f0581}").width))
+        readonly property real slotWidth: calculateSlotWidth()
+
+        function calculateSlotWidth(): real {
+            const icons = ["\u{f057f}", "\u{f0580}", "\u{f057e}", "\u{f0581}"];
+            let widest = 0;
+            for (const glyph of icons)
+                widest = Math.max(widest, tightBoundingRect(glyph).width);
+            return Math.ceil(widest);
+        }
 
         font: volumeIcon.font
     }

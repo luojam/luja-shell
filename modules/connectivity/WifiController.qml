@@ -18,7 +18,15 @@ Scope {
     readonly property bool canTogglePower: state.device !== null && Networking.wifiHardwareEnabled
     readonly property bool powered: state.activeDevice !== null
     readonly property bool connected: state.activeDevice?.connected ?? false
-    readonly property string powerDetail: {
+    readonly property string powerDetail: resolvePowerDetail()
+    readonly property var networks: orderedNetworks()
+    readonly property WifiNetwork connectingNetwork: pending ? state.network : null
+    readonly property bool pending: state.tracking && state.phase !== WifiController.StartingTimedOut
+    readonly property ScanDemand scanDemand: ScanDemand {}
+
+    signal passwordRequested(network: WifiNetwork)
+
+    function resolvePowerDetail(): string {
         if (Networking.backend === NetworkBackendType.None)
             return "NetworkManager unavailable";
         if (!state.device)
@@ -27,7 +35,8 @@ Scope {
             return "Blocked by radio switch";
         return powered ? state.device.name : "Powered off";
     }
-    readonly property var networks: {
+
+    function orderedNetworks(): var {
         const connected = [];
         const available = [];
         const unseen = [];
@@ -41,11 +50,6 @@ Scope {
         }
         return connected.concat(available, unseen);
     }
-    readonly property WifiNetwork connectingNetwork: pending ? state.network : null
-    readonly property bool pending: state.tracking && state.phase !== WifiController.StartingTimedOut
-    readonly property ScanDemand scanDemand: ScanDemand {}
-
-    signal passwordRequested(network: WifiNetwork)
 
     function togglePower(): void {
         if (canTogglePower)
@@ -111,15 +115,17 @@ Scope {
     QtObject {
         id: state
 
-        readonly property WifiDevice device: {
-            const devices = Networking.devices.values.filter(device => device.type === DeviceType.Wifi && device.nmManaged);
-            return devices.find(device => device.connected) ?? devices[0] ?? null;
-        }
+        readonly property WifiDevice device: resolveDevice()
         readonly property WifiDevice activeDevice: Networking.wifiEnabled && Networking.wifiHardwareEnabled ? device : null
         property WifiNetwork network: null
         property int phase: WifiController.Idle
         property bool usedPassword: false
         readonly property bool tracking: network !== null && phase !== WifiController.Idle
+
+        function resolveDevice(): WifiDevice {
+            const devices = Networking.devices.values.filter(device => device.type === DeviceType.Wifi && device.nmManaged);
+            return devices.find(device => device.connected) ?? devices[0] ?? null;
+        }
 
         function isActiveNetwork(network: WifiNetwork): bool {
             return activeDevice !== null && network !== null && network.device === activeDevice;

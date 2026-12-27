@@ -78,10 +78,7 @@ Column {
             readonly property bool confirming: root.confirmForget === modelData
             readonly property int status: root.controller.deviceStatus(modelData)
 
-            width: root.width
-            visible: root.controller.powered
-            title: modelData.name || modelData.address
-            detail: {
+            function resolveDeviceDetail(): string {
                 if (confirming)
                     return "Remove this pairing?";
                 switch (status) {
@@ -103,8 +100,8 @@ Column {
                     return "Disconnected";
                 }
             }
-            enabled: root.forgetMode ? root.controller.canForget(modelData) : root.controller.canToggleConnection(modelData)
-            actionText: {
+
+            function resolveActionText(): string {
                 if (!enabled)
                     return "";
                 if (confirming)
@@ -113,6 +110,13 @@ Column {
                     return "Forget…";
                 return modelData.connected ? "Disconnect" : "Connect";
             }
+
+            width: root.width
+            visible: root.controller.powered
+            title: modelData.name || modelData.address
+            detail: resolveDeviceDetail()
+            enabled: root.forgetMode ? root.controller.canForget(modelData) : root.controller.canToggleConnection(modelData)
+            actionText: resolveActionText()
 
             onClicked: {
                 if (root.forgetMode) {
@@ -166,10 +170,7 @@ Column {
             required property BluetoothDevice modelData
             readonly property int status: root.controller.deviceStatus(modelData)
 
-            width: root.width
-            visible: root.controller.powered
-            title: modelData.name || modelData.address
-            detail: {
+            function resolveDeviceDetail(): string {
                 switch (status) {
                 case BluetoothController.Blocked:
                     return "Blocked";
@@ -181,6 +182,11 @@ Column {
                     return modelData.address;
                 }
             }
+
+            width: root.width
+            visible: root.controller.powered
+            title: modelData.name || modelData.address
+            detail: resolveDeviceDetail()
             enabled: root.controller.canTogglePairing(modelData)
             actionText: {
                 if (!enabled)
