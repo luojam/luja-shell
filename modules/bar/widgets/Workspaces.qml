@@ -10,7 +10,7 @@ Rectangle {
     id: root
 
     required property ShellScreen screen
-    readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
+    readonly property HyprlandMonitor monitor: Hyprland.monitors.values.find(output => output.name === root.screen?.name) ?? null
     readonly property bool specialWorkspaceActive: (monitor?.lastIpcObject.specialWorkspace?.name ?? "") !== ""
 
     implicitWidth: workspaceRow.implicitWidth + Theme.workspaces.padding * 2
